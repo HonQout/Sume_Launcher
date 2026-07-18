@@ -34,7 +34,7 @@ public class AirplaneModeViewModel extends AndroidViewModel {
         unregisterBroadcastReceiver();
     }
 
-    public void update() {
+    private void update() {
         mAirplaneModeEnabled.postValue(ConnectivityUtils.isAirplaneModeEnabled(getApplication()));
     }
 
@@ -49,7 +49,7 @@ public class AirplaneModeViewModel extends AndroidViewModel {
         broadcastReceiver = new BroadcastReceiver() {
             @Override
             public void onReceive(Context context, Intent intent) {
-                Log.i(TAG, "Received intent.");
+                Log.d(TAG, "Received intent.");
                 boolean state = intent.getBooleanExtra("state", false);
                 mAirplaneModeEnabled.postValue(state);
             }
