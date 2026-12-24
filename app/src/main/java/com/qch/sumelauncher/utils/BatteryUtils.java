@@ -13,7 +13,11 @@ public class BatteryUtils {
     private static final String TAG = "BatteryUtils";
 
     public enum PluggedType {
-        UNKNOWN, AC, DOCK, USB, WIRELESS
+        UNKNOWN,
+        AC,
+        DOCK,
+        USB,
+        WIRELESS
     }
 
     @SuppressLint("ObsoleteSdkInt")

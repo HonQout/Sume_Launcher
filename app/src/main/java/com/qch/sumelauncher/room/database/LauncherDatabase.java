@@ -13,7 +13,9 @@ import com.qch.sumelauncher.data.model.launcher.ActivityModel;
 import com.qch.sumelauncher.data.model.launcher.GridSize;
 import com.qch.sumelauncher.multithread.AppExecutors;
 import com.qch.sumelauncher.room.converter.Converters;
-import com.qch.sumelauncher.room.dao.LauncherDao;
+import com.qch.sumelauncher.room.dao.IconDao;
+import com.qch.sumelauncher.room.dao.LayoutDao;
+import com.qch.sumelauncher.room.dao.PageDao;
 import com.qch.sumelauncher.room.entity.IconEntity;
 import com.qch.sumelauncher.room.entity.LayoutEntity;
 import com.qch.sumelauncher.room.entity.PageEntity;
@@ -29,9 +31,12 @@ import java.util.List;
 )
 @TypeConverters({Converters.class})
 public abstract class LauncherDatabase extends RoomDatabase {
-    private static final String TAG = "LauncherDatabase";
 
-    public abstract LauncherDao launcherIconDao();
+    public abstract LayoutDao layoutDao();
+
+    public abstract PageDao pageDao();
+
+    public abstract IconDao iconDao();
 
     private static volatile LauncherDatabase instance;
 
@@ -60,7 +65,9 @@ public abstract class LauncherDatabase extends RoomDatabase {
         return instance;
     }
 
-    private static void initLayout(@NonNull LauncherDao dao,
+    private static void initLayout(@NonNull LayoutDao layoutDao,
+                                   @NonNull PageDao pageDao,
+                                   @NonNull IconDao dao,
                                    @NonNull LayoutEntity layoutEntity,
                                    @NonNull List<ActivityModel> activityModelList) {
         String layoutName = layoutEntity.getName();
@@ -68,7 +75,7 @@ public abstract class LauncherDatabase extends RoomDatabase {
         int rowCount = layoutEntity.getRowCount();
 
         int currentRank = 0;
-        long currentPageId = dao.insertPageSync(new PageEntity(layoutName, currentRank));
+        long currentPageId = pageDao.insertPage(new PageEntity(layoutName, currentRank));
 
         int cellX = 0; // column
         int cellY = 0; // row
@@ -86,7 +93,7 @@ public abstract class LauncherDatabase extends RoomDatabase {
             if (cellY >= rowCount) {
                 cellY = 0;
                 currentRank++;
-                currentPageId = dao.insertPageSync(new PageEntity(layoutName, currentRank));
+                currentPageId = pageDao.insertPage(new PageEntity(layoutName, currentRank));
             }
         }
 
@@ -96,8 +103,11 @@ public abstract class LauncherDatabase extends RoomDatabase {
     }
 
     private static void initLayouts(@NonNull Context context) {
-        LauncherDatabase database = getInstance(context);
-        LauncherDao dao = database.launcherIconDao();
+        Context appContext = context.getApplicationContext();
+        LauncherDatabase database = getInstance(appContext);
+        LayoutDao layoutDao = database.layoutDao();
+        PageDao pageDao = database.pageDao();
+        IconDao iconDao = database.iconDao();
 
         database.runInTransaction(() -> {
             LayoutEntity layout44 =
@@ -109,20 +119,20 @@ public abstract class LauncherDatabase extends RoomDatabase {
             LayoutEntity layout55 =
                     new LayoutEntity(new GridSize(5, 5).toString(), 5, 5, true);
 
-            dao.insertLayout(layout44);
-            dao.insertLayout(layout45);
-            dao.insertLayout(layout54);
-            dao.insertLayout(layout55);
+            layoutDao.insertLayout(layout44);
+            layoutDao.insertLayout(layout45);
+            layoutDao.insertLayout(layout54);
+            layoutDao.insertLayout(layout55);
 
             List<ActivityModel> activityModelList = ApplicationUtils.getActivityModelList(context, null);
             if (activityModelList.isEmpty()) {
                 return;
             }
 
-            initLayout(dao, layout44, activityModelList);
-            initLayout(dao, layout45, activityModelList);
-            initLayout(dao, layout54, activityModelList);
-            initLayout(dao, layout55, activityModelList);
+            initLayout(layoutDao, pageDao, iconDao, layout44, activityModelList);
+            initLayout(layoutDao, pageDao, iconDao, layout45, activityModelList);
+            initLayout(layoutDao, pageDao, iconDao, layout54, activityModelList);
+            initLayout(layoutDao, pageDao, iconDao, layout55, activityModelList);
         });
     }
 }

@@ -271,13 +271,15 @@ public class ApplicationUtils {
     }
 
     /**
-     * Get the id of icon of the activity specified by the given {@code activityInfo}.
-     * @return The id of icon of the activity specified by the given {@code activityInfo}, or
-     * {@code 0} if the given {@code activityInfo} is null.
+     * Get the id of icon of the activity corresponding to the given {@code activityInfo}.
+     * @return The id of icon of the activity corresponding to the given {@code activityInfo}, or
+     * the id of icon of the application corresponding to the given {@code activityInfo} if the
+     * activity doesn't specify an icon. Returns {@code 0} if the given {@code activityInfo} is
+     * null.
      */
     @DrawableRes
     public static int getActivityIconId(@Nullable ActivityInfo activityInfo) {
-        return activityInfo == null ? 0 : activityInfo.icon;
+        return activityInfo == null ? 0 : activityInfo.getIconResource();
     }
 
     /**

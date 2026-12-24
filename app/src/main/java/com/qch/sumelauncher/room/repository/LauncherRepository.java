@@ -6,7 +6,9 @@ import androidx.annotation.NonNull;
 import androidx.lifecycle.LiveData;
 
 import com.qch.sumelauncher.multithread.AppExecutors;
-import com.qch.sumelauncher.room.dao.LauncherDao;
+import com.qch.sumelauncher.room.dao.IconDao;
+import com.qch.sumelauncher.room.dao.LayoutDao;
+import com.qch.sumelauncher.room.dao.PageDao;
 import com.qch.sumelauncher.room.database.LauncherDatabase;
 import com.qch.sumelauncher.room.entity.IconEntity;
 import com.qch.sumelauncher.room.entity.LayoutEntity;
@@ -22,15 +24,20 @@ import io.reactivex.rxjava3.core.Single;
 import io.reactivex.rxjava3.schedulers.Schedulers;
 
 public class LauncherRepository {
-    private static final String TAG = "LauncherRepository";
-    private final LauncherDao dao;
     private final Context appContext;
+    private final LauncherDatabase db;
+    private final IconDao dao;
+    private final LayoutDao layoutDao;
+    private final PageDao pageDao;
     private final Executor singleThreadExecutor;
 
     public LauncherRepository(Context context) {
-        LauncherDatabase db = LauncherDatabase.getInstance(context);
-        this.dao = db.launcherIconDao();
         this.appContext = context.getApplicationContext();
+        LauncherDatabase db = LauncherDatabase.getInstance(context);
+        this.db = db;
+        this.dao = db.iconDao();
+        this.layoutDao = db.layoutDao();
+        this.pageDao = db.pageDao();
         singleThreadExecutor = AppExecutors.getInstance().diskIO();
     }
 
@@ -40,87 +47,101 @@ public class LauncherRepository {
      * Get all layouts in database.
      */
     public List<LayoutEntity> getAllLayouts() {
-        return dao.getAllLayouts();
+        return layoutDao.getAll();
     }
 
     /**
      * Get the default layout in database.
      */
     public LayoutEntity getDefaultLayout() {
-        return dao.getDefaultLayout();
+        return layoutDao.getDefault();
     }
 
     /**
      * Get the layout with the given size (columns * rows).
      */
     public LayoutEntity getLayoutBySize(int columnCount, int rowCount) {
-        return dao.getLayoutBySize(columnCount, rowCount);
+        return layoutDao.getLayoutBySize(columnCount, rowCount);
     }
 
     /**
      * Insert the layout described by the given LayoutEntity.
      */
     public void insertLayout(@NonNull LayoutEntity layoutEntity) {
-        dao.insertLayout(layoutEntity);
+        layoutDao.insertLayout(layoutEntity);
     }
 
     // page
 
     /**
-     * Get pages by layout name.
+     * Get pages of layout by layout name.
      */
-    public LiveData<List<PageEntity>> getPagesByLayout(@NonNull String layoutName) {
-        return dao.getPagesByLayout(layoutName);
+    public LiveData<List<PageEntity>> getPagesOfLayout(@NonNull String layoutName) {
+        return pageDao.getPagesOfLayout(layoutName);
     }
 
     /**
-     * Get number of pages in the layout with the given layoutName.
+     * Get number of pages in the layout with the given {@code layoutName}.
      */
     public LiveData<Integer> getPageCount(@NonNull String layoutName) {
-        return dao.getPageCountLiveData(layoutName);
+        return pageDao.getPageCountOfLayoutLiveData(layoutName);
     }
 
     /**
      * Get pageId of the page with the given position.
      */
     public long getPageIdByPosition(@NonNull String layoutName, int pageRank) {
-        return dao.getPageIdByPositionSync(layoutName, pageRank);
+        return pageDao.getPageIdByPositionSync(layoutName, pageRank);
     }
 
     /**
-     * Insert a page at {@code targetPageRank} in {@code layoutName} after shifting other pages
+     * Insert a page at {@code pageRank} in layout {@code layoutName} after shifting other pages
      * whose {@code pageRank}s are no less than it right. Theoretically, this method will not run
      * into conflicts.
-     * <p>This method should be used to insert pages after the database is initialized.
-     * <p>This method is asynchronous.
      */
-    public Completable insertPageAt(@NonNull String layoutName, int targetPageRank) {
+    public Completable insertPageAt(@NonNull String layoutName, int pageRank) {
         return Completable
-                .fromAction(() -> {
-                    LauncherDatabase.getInstance(appContext).runInTransaction(() -> {
-                        dao.shiftPagesRightSync(layoutName, targetPageRank);
-                        dao.insertPageSync(new PageEntity(layoutName, targetPageRank));
-                    });
-                })
+                .fromAction(() -> db.runInTransaction(() -> {
+                    // Check if pageRank is out of bounds
+                    int pageCount = pageDao.getPageCountOfLayout(layoutName);
+                    if (pageRank < 0 || pageRank > pageCount) {
+                        return -1L;
+                    }
+                    // Shift other pages right if necessary
+                    if (pageRank < pageCount) {
+                        pageDao.shiftPagesRightSync(layoutName, pageRank);
+                    }
+                    // Perform inserting
+                    return pageDao.insertPage(new PageEntity(layoutName, pageRank));
+                }))
                 .subscribeOn(Schedulers.from(singleThreadExecutor));
     }
 
     /**
-     * Delete a page at {@code pageRank} in {@code layoutName} and shift other pages whose
+     * Delete the page at {@code pageRank} in layout {@code layoutName} and shift other pages whose
      * {@code pageRank}s are bigger than it left. Theoretically, this method will not run into
      * conflicts.
-     * <p>This method should be used to delete pages after the database is initialized.
-     * <p>This method is asynchronous.
      */
-    public Completable deletePageAt(String layoutName, int pageRank) {
+    public Completable deletePageAt(@NonNull String layoutName, int pageRank) {
         return Completable
-                .fromAction(() -> {
-                    int pageCount = dao.getPageCountSync(layoutName);
-                    if (pageCount > 1) {
-                        dao.deletePageSync(layoutName, pageRank);
-                        dao.shiftPagesLeftSync(layoutName, pageRank);
+                .fromAction(() -> db.runInTransaction(() -> {
+                    int pageCount = pageDao.getPageCountOfLayout(layoutName);
+                    // We should keep the last page
+                    if (pageCount <= 1) {
+                        return false;
                     }
-                })
+                    // Check if pageRank is out of bounds
+                    if (pageRank < 0 || pageRank >= pageCount) {
+                        return false;
+                    }
+                    // Perform deleting
+                    pageDao.deletePageByPosition(layoutName, pageRank);
+                    // Shift other pages left if necessary
+                    if (pageRank < pageCount - 1) {
+                        pageDao.shiftPagesLeftSync(layoutName, pageRank);
+                    }
+                    return true;
+                }))
                 .subscribeOn(Schedulers.from(singleThreadExecutor));
     }
 
@@ -189,7 +210,7 @@ public class LauncherRepository {
                                        String packageName, String activityName) {
         return Completable
                 .fromAction(() -> {
-                    long pageId = dao.getPageIdByPositionSync(layoutName, pageRank);
+                    long pageId = pageDao.getPageIdByPositionSync(layoutName, pageRank);
                     IconEntity iconEntity = new IconEntity(pageId, cellX, cellY, 1, 1,
                             packageName, activityName);
                     dao.insertIconSync(iconEntity);

@@ -108,7 +108,7 @@ public class IntentUtils {
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P
                 && !PermissionUtils.isPermissionGranted(context, Manifest.permission.REQUEST_DELETE_PACKAGES)) {
-            Log.e(TAG, "Failed to uninstall app. This operation requires permission "
+            Log.e(TAG, "Cannot uninstall app. This operation requires permission "
                     + Manifest.permission.REQUEST_DELETE_PACKAGES + " since Android 9.0.");
             return LaunchIntentResult.REQUIRE_EXTRA_PERMISSION;
         }
@@ -159,7 +159,8 @@ public class IntentUtils {
                                                      @Nullable String packageName,
                                                      int flags) {
         if (TextUtils.isEmpty(packageName)) {
-            Log.e(TAG, "Failed to open detail page of this app in app market. The given packageName is null or empty.");
+            Log.e(TAG, "Cannot open detail page of this app in app market. " +
+                    "The given packageName is null or empty.");
             return LaunchIntentResult.URI_IS_EMPTY;
         }
         Intent intent = new Intent(Intent.ACTION_VIEW);
@@ -169,7 +170,8 @@ public class IntentUtils {
             context.startActivity(intent);
             return LaunchIntentResult.SUCCESS;
         } catch (ActivityNotFoundException e) {
-            Log.e(TAG, "Failed to open detail page of this app in app market. No activity can open this uri.", e);
+            Log.e(TAG, "Failed to open detail page of this app in app market. " +
+                    "No activity can open this uri.", e);
             return LaunchIntentResult.NO_MATCHING_ACTIVITY;
         }
     }
@@ -178,7 +180,7 @@ public class IntentUtils {
                                                  @Nullable String address,
                                                  int flags) {
         if (TextUtils.isEmpty(address)) {
-            Log.e(TAG, "Failed to open website. The given address is null or empty.");
+            Log.e(TAG, "Cannot open website. The given address is null or empty.");
             return LaunchIntentResult.URI_IS_EMPTY;
         }
         Intent intent = new Intent(Intent.ACTION_VIEW);

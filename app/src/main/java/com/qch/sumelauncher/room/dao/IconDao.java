@@ -8,8 +8,6 @@ import androidx.room.OnConflictStrategy;
 import androidx.room.Query;
 
 import com.qch.sumelauncher.room.entity.IconEntity;
-import com.qch.sumelauncher.room.entity.LayoutEntity;
-import com.qch.sumelauncher.room.entity.PageEntity;
 import com.qch.sumelauncher.room.relation.PageWithIconEntities;
 
 import java.util.List;
@@ -18,80 +16,10 @@ import io.reactivex.rxjava3.core.Completable;
 import io.reactivex.rxjava3.core.Single;
 
 /**
- * This interface is the DAO (Data Access Object) of Launcher of Room database.
- *
+ * The DAO (Data Access Object) of Icon.
  */
 @Dao
-public interface LauncherDao {
-    // layout
-    @Query("SELECT * FROM layouts")
-    List<LayoutEntity> getAllLayouts();
-
-    @Query("SELECT * FROM layouts WHERE is_default = 1")
-    LayoutEntity getDefaultLayout();
-
-    @Query("SELECT * FROM layouts WHERE row_count = :rowCount AND column_count = :columnCount")
-    LayoutEntity getLayoutBySize(int rowCount, int columnCount);
-
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    void insertLayout(LayoutEntity layoutEntity);
-
-    // page
-    @Query("SELECT * FROM pages WHERE layout_name = :layoutName ORDER BY page_rank ASC")
-    LiveData<List<PageEntity>> getPagesByLayout(String layoutName);
-
-    @Query("SELECT COUNT(*) FROM pages WHERE layout_name = :layoutName")
-    int getPageCountSync(String layoutName);
-
-    @Query("SELECT COUNT(*) FROM pages WHERE layout_name = :layoutName")
-    LiveData<Integer> getPageCountLiveData(String layoutName);
-
-    @Query("SELECT page_id FROM pages WHERE layout_name = :layoutName AND page_rank = :pageRank")
-    long getPageIdByPositionSync(String layoutName, int pageRank);
-
-    /**
-     * Shift the pages whose {@code pageRank} is no less than {@code targetPageRank} right.
-     * <p>This method should only be called before calling
-     * {@link LauncherDao#insertPageSync(PageEntity)}.
-     * <p>This method is synchronous.
-     */
-    @Query("UPDATE pages SET page_rank = page_rank + 1 " +
-            "WHERE layout_name = :layoutName AND page_rank >= :targetPageRank")
-    void shiftPagesRightSync(String layoutName, int targetPageRank);
-
-    /**
-     * Insert a page into the database. Replace the existing page when running into conflicts.
-     * <p>This method should only be called after calling
-     * {@link LauncherDao#shiftPagesRightSync(String, int)} after the database is initialized,
-     * because it will probably replace an existing page and cause data loss.
-     * <p>This method is synchronous.
-     */
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    long insertPageSync(PageEntity pageEntity);
-
-    /**
-     * Shift the pages whose {@code pageRank} is bigger than {@code targetPageRank} left.
-     * <p>This method should only be called after calling
-     * {@link LauncherDao#deletePageSync(String, int)}.
-     * <p>This method is synchronous.
-     */
-    @Query("UPDATE pages SET page_rank = page_rank - 1 " +
-            "WHERE layout_name = :layoutName AND page_rank > :targetPageRank")
-    void shiftPagesLeftSync(String layoutName, int targetPageRank);
-
-    /**
-     * Delete a page from the database.
-     * <p>This method should only be called after calling
-     * {@link LauncherDao#shiftPagesLeftSync(String, int)} after the database is initialized,
-     * because it will not change the ranks of pages after deleting. This will cause errors when
-     * inserting icons or pages the next time.
-     * <p>This method is synchronous.
-     */
-    @Query("DELETE FROM pages WHERE layout_name = :layoutName AND page_rank = :pageRank")
-    void deletePageSync(String layoutName, int pageRank);
-
-    // icon
-
+public interface IconDao {
     /**
      * Get the list of IconEntity in the layout with the given {@code layoutName}.
      */

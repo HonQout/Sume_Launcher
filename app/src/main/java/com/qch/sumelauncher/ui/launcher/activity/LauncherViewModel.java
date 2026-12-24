@@ -16,7 +16,6 @@ import androidx.lifecycle.Transformations;
 import com.qch.sumelauncher.application.MyApplication;
 import com.qch.sumelauncher.compat.ListCompat;
 import com.qch.sumelauncher.data.model.launcher.ActivityModel;
-import com.qch.sumelauncher.compat.CollectionCompat;
 import com.qch.sumelauncher.data.model.launcher.GridSize;
 import com.qch.sumelauncher.data.model.launcher.IconModel;
 import com.qch.sumelauncher.data.model.launcher.PageWithIconModels;
@@ -184,10 +183,7 @@ public class LauncherViewModel extends AndroidViewModel {
                         // Update ActivityModelList
                         if (op == AppListOp.REMOVE || op == AppListOp.REPLACE || op == AppListOp.DISABLE) {
                             try {
-                                CollectionCompat.removeIf(
-                                        list,
-                                        item -> Objects.equals(packageName, item.getPackageName())
-                                );
+                                list.removeIf(item -> Objects.equals(packageName, item.getPackageName()));
                             } catch (Exception e) {
                                 Log.e(TAG, "Failed to remove activity models of " + packageName);
                             }

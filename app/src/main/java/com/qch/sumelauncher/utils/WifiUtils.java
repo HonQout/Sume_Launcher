@@ -165,6 +165,7 @@ public class WifiUtils {
      *
      * @return The signal level of the network, or {@link SignalLevel#UNKNOWN} by default.
      */
+    @SuppressWarnings("deprecation")
     public static SignalLevel getSignalLevel(@NonNull Context context,
                                              @Nullable NetworkCapabilities networkCapabilities) {
         if (!isWifiSupported(context)) {
