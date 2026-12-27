@@ -8,6 +8,7 @@ import android.content.pm.ApplicationInfo;
 import android.content.pm.LauncherApps;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
+import android.content.pm.PermissionInfo;
 import android.content.pm.ResolveInfo;
 import android.content.pm.ShortcutInfo;
 import android.graphics.drawable.Drawable;
@@ -21,11 +22,12 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.qch.sumelauncher.data.model.launcher.ActivityModel;
+import com.qch.sumelauncher.data.model.permission.SortedPermissions;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
-import java.util.Objects;
 
 public class ApplicationUtils {
     private static final String TAG = "ApplicationUtils";
@@ -50,17 +52,19 @@ public class ApplicationUtils {
     }
 
     @Nullable
-    public static PackageInfo getPackageInfo(@NonNull Context context, String packageName) {
+    public static PackageInfo getPackageInfo(@NonNull Context context,
+                                             String packageName,
+                                             int flags) {
         if (TextUtils.isEmpty(packageName)) {
             Log.e(TAG, "Cannot get packageInfo. The given packageName is null or empty.");
             return null;
         }
-        PackageManager pm = context.getPackageManager();
+        PackageManager pm = context.getApplicationContext().getPackageManager();
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                return pm.getPackageInfo(packageName, PackageManager.PackageInfoFlags.of(0));
+                return pm.getPackageInfo(packageName, PackageManager.PackageInfoFlags.of(flags));
             } else {
-                return pm.getPackageInfo(packageName, 0);
+                return pm.getPackageInfo(packageName, flags);
             }
         } catch (PackageManager.NameNotFoundException e) {
             Log.e(TAG, "Failed to get packageInfo. Package " + packageName + " doesn't exist.", e);
@@ -69,17 +73,46 @@ public class ApplicationUtils {
     }
 
     @Nullable
-    public static ApplicationInfo getApplicationInfo(@NonNull Context context, String packageName) {
+    public static PackageInfo getPackageInfo(@NonNull Context context,
+                                             String packageName,
+                                             long flags) {
+        if (TextUtils.isEmpty(packageName)) {
+            Log.e(TAG, "Cannot get packageInfo. The given packageName is null or empty.");
+            return null;
+        }
+        PackageManager pm = context.getApplicationContext().getPackageManager();
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                return pm.getPackageInfo(packageName, PackageManager.PackageInfoFlags.of(flags));
+            } else {
+                return pm.getPackageInfo(packageName, Math.toIntExact(flags));
+            }
+        } catch (PackageManager.NameNotFoundException e) {
+            Log.e(TAG, "Failed to get packageInfo. Package " + packageName + " doesn't exist.", e);
+            return null;
+        }
+    }
+
+    @Nullable
+    public static PackageInfo getPackageInfo(@NonNull Context context,
+                                             String packageName) {
+        return getPackageInfo(context, packageName, 0);
+    }
+
+    @Nullable
+    public static ApplicationInfo getApplicationInfo(@NonNull Context context,
+                                                     String packageName,
+                                                     long flags) {
         if (TextUtils.isEmpty(packageName)) {
             Log.e(TAG, "Cannot get applicationInfo. The given packageName is null or empty.");
             return null;
         }
-        PackageManager pm = context.getPackageManager();
+        PackageManager pm = context.getApplicationContext().getPackageManager();
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                return pm.getApplicationInfo(packageName, PackageManager.ApplicationInfoFlags.of(0));
+                return pm.getApplicationInfo(packageName, PackageManager.ApplicationInfoFlags.of(flags));
             } else {
-                return pm.getApplicationInfo(packageName, 0);
+                return pm.getApplicationInfo(packageName, Math.toIntExact(flags));
             }
         } catch (PackageManager.NameNotFoundException e) {
             Log.e(TAG, "Cannot get applicationInfo. Package " + packageName + " doesn't exist.", e);
@@ -87,56 +120,46 @@ public class ApplicationUtils {
         }
     }
 
+    @Nullable
+    public static ApplicationInfo getApplicationInfo(@NonNull Context context, String packageName) {
+        return getApplicationInfo(context, packageName, 0);
+    }
+
     @NonNull
     public static Drawable getApplicationIcon(@NonNull Context context, String packageName) {
-        PackageManager pm = context.getPackageManager();
+        PackageManager pm = context.getApplicationContext().getPackageManager();
         if (TextUtils.isEmpty(packageName)) {
             Log.e(TAG, "Cannot get application icon. The given packageName is null or empty.");
             return pm.getDefaultActivityIcon();
-        } else {
-            try {
-                return pm.getApplicationIcon(packageName);
-            } catch (PackageManager.NameNotFoundException e) {
-                Log.e(TAG, "Cannot get application icon. Package " + packageName + " doesn't exist.", e);
-                return pm.getDefaultActivityIcon();
-            }
+        }
+        try {
+            return pm.getApplicationIcon(packageName);
+        } catch (PackageManager.NameNotFoundException e) {
+            Log.e(TAG, "Failed to get application icon. Package " + packageName + " doesn't exist.", e);
+            return pm.getDefaultActivityIcon();
         }
     }
 
     @DrawableRes
     public static int getApplicationIconId(@NonNull Context context, String packageName) {
         ApplicationInfo applicationInfo = getApplicationInfo(context, packageName);
-        if (applicationInfo != null) {
-            return applicationInfo.icon;
+        if (applicationInfo == null) {
+            return 0;
         }
-        return 0;
-    }
-
-    /**
-     * Get the label of the application corresponding to the given packageInfo.
-     * <p>This method can be used if the package is not installed on the device.
-     */
-    @Nullable
-    public static String getApplicationLabel(@NonNull Context context, PackageInfo packageInfo) {
-        if (packageInfo != null) {
-            ApplicationInfo applicationInfo = packageInfo.applicationInfo;
-            if (applicationInfo != null) {
-                PackageManager pm = context.getPackageManager();
-                return applicationInfo.loadLabel(pm).toString();
-            }
-        }
-        return null;
+        return applicationInfo.icon;
     }
 
     /**
      * Get the label of the application corresponding to the given {@code packageName}.
-     * <p>This method can only be used if the package corresponding to the given {@code packageName}
-     * is installed on the device.
      */
     @Nullable
     public static String getApplicationLabel(@NonNull Context context, String packageName) {
-        PackageInfo packageInfo = getPackageInfo(context, packageName);
-        return getApplicationLabel(context, packageInfo);
+        ApplicationInfo applicationInfo = getApplicationInfo(context, packageName);
+        if (applicationInfo == null) {
+            return null;
+        }
+        PackageManager pm = context.getApplicationContext().getPackageManager();
+        return applicationInfo.loadLabel(pm).toString();
     }
 
     @Nullable
@@ -164,8 +187,11 @@ public class ApplicationUtils {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N_MR1) {
             LauncherApps launcherApps =
                     (LauncherApps) context.getSystemService(Context.LAUNCHER_APPS_SERVICE);
+            if (launcherApps == null) {
+                return Collections.emptyList();
+            }
             try {
-                if (launcherApps != null && launcherApps.hasShortcutHostPermission()) {
+                if (launcherApps.hasShortcutHostPermission()) {
                     LauncherApps.ShortcutQuery query = new LauncherApps.ShortcutQuery();
                     query.setPackage(packageName);
                     query.setQueryFlags(
@@ -176,20 +202,22 @@ public class ApplicationUtils {
                     return launcherApps.getShortcuts(query, Process.myUserHandle());
                 }
             } catch (Exception e) {
-                Log.e(TAG, "Cannot get shortcuts of package " + packageName + ".", e);
+                Log.e(TAG, "Failed to get shortcuts of package " + packageName + ".", e);
+                return Collections.emptyList();
             }
         }
         return Collections.emptyList();
     }
 
     /**
-     * Launch a shortcut of an application. This method takes effects on devices running Android 7.1
-     * (API Level 25) and above.
+     * Launch a shortcut of the specified application. This method takes effects on devices running
+     * Android 7.1 (API Level 25) or above.
      *
      * @return {@code true} if and only if the shortcut is successfully launched; {@code false}
      * otherwise.
      */
-    public static boolean launchAppShortcut(@NonNull Context context, String packageName,
+    public static boolean launchAppShortcut(@NonNull Context context,
+                                            String packageName,
                                             String shortcutId) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N_MR1) {
             if (TextUtils.isEmpty(packageName)) {
@@ -202,14 +230,22 @@ public class ApplicationUtils {
             }
             LauncherApps launcherApps =
                     (LauncherApps) context.getSystemService(Context.LAUNCHER_APPS_SERVICE);
+            if (launcherApps == null) {
+                return false;
+            }
             try {
-                if (launcherApps != null && launcherApps.hasShortcutHostPermission()) {
-                    launcherApps.startShortcut(packageName, shortcutId, null,
-                            null, Process.myUserHandle());
+                if (launcherApps.hasShortcutHostPermission()) {
+                    launcherApps.startShortcut(
+                            packageName,
+                            shortcutId,
+                            null,
+                            null,
+                            Process.myUserHandle()
+                    );
                     return true;
                 }
             } catch (Exception e) {
-                Log.e(TAG, "Cannot launch shortcut " + shortcutId + " of package "
+                Log.e(TAG, "Failed to launch shortcut " + shortcutId + " of package "
                         + packageName + ".", e);
                 return false;
             }
@@ -219,8 +255,8 @@ public class ApplicationUtils {
 
     @Nullable
     public static ActivityInfo getActivityInfo(@NonNull Context context,
-                                               @Nullable String packageName,
-                                               @Nullable String activityName) {
+                                               String packageName,
+                                               String activityName) {
         if (TextUtils.isEmpty(packageName)) {
             Log.e(TAG, "Cannot get activityInfo. The given packageName is empty.");
             return null;
@@ -229,9 +265,16 @@ public class ApplicationUtils {
             Log.e(TAG, "Cannot get activityInfo. The given activityName is empty.");
             return null;
         }
-        PackageManager pm = context.getPackageManager();
+        PackageManager pm = context.getApplicationContext().getPackageManager();
         try {
-            return pm.getActivityInfo(new ComponentName(packageName, activityName), 0);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                return pm.getActivityInfo(
+                        new ComponentName(packageName, activityName),
+                        PackageManager.ComponentInfoFlags.of(0)
+                );
+            } else {
+                return pm.getActivityInfo(new ComponentName(packageName, activityName), 0);
+            }
         } catch (PackageManager.NameNotFoundException e) {
             Log.e(TAG, "Failed to get activityInfo. Activity " + activityName + " of package "
                     + packageName + " doesn't exist.", e);
@@ -241,9 +284,9 @@ public class ApplicationUtils {
 
     @NonNull
     public static Drawable getActivityIcon(@NonNull Context context,
-                                           @Nullable String packageName,
-                                           @Nullable String activityName) {
-        PackageManager pm = context.getPackageManager();
+                                           String packageName,
+                                           String activityName) {
+        PackageManager pm = context.getApplicationContext().getPackageManager();
         if (TextUtils.isEmpty(packageName)) {
             Log.e(TAG, "Cannot get activity icon. The given packageName is empty.");
             return pm.getDefaultActivityIcon();
@@ -261,17 +304,9 @@ public class ApplicationUtils {
         return pm.getDefaultActivityIcon();
     }
 
-    @NonNull
-    public static Drawable getActivityIcon(@NonNull Context context,
-                                           @Nullable ActivityInfo activityInfo) {
-        if (activityInfo != null) {
-            return getActivityIcon(context, activityInfo.packageName, activityInfo.name);
-        }
-        return context.getPackageManager().getDefaultActivityIcon();
-    }
-
     /**
      * Get the id of icon of the activity corresponding to the given {@code activityInfo}.
+     *
      * @return The id of icon of the activity corresponding to the given {@code activityInfo}, or
      * the id of icon of the application corresponding to the given {@code activityInfo} if the
      * activity doesn't specify an icon. Returns {@code 0} if the given {@code activityInfo} is
@@ -285,38 +320,32 @@ public class ApplicationUtils {
     /**
      * Get the id of icon of the activity specified by the ActivityInfo of the activity with the
      * given {@code packageName} and {@code activityName}.
+     *
      * @return The id of icon of the activity specified by the ActivityInfo of the activity with the
      * given {@code packageName} and {@code activityName}, or {@code 0} if the given
      * {@code packageName} or {@code activityName} is null.
      */
     @DrawableRes
     public static int getActivityIconId(@NonNull Context context,
-                                        @Nullable String packageName,
-                                        @Nullable String activityName) {
+                                        String packageName,
+                                        String activityName) {
         ActivityInfo activityInfo = getActivityInfo(context, packageName, activityName);
         return getActivityIconId(activityInfo);
     }
 
     @Nullable
-    public static String getActivityName(@Nullable ResolveInfo resolveInfo) {
-        return resolveInfo == null ? null : resolveInfo.activityInfo.name;
-    }
-
-    @Nullable
-    public static String getActivityLabel(@NonNull Context context,
-                                          @Nullable ActivityInfo activityInfo) {
-        PackageManager pm = context.getPackageManager();
+    public static String getActivityLabel(@NonNull Context context, ActivityInfo activityInfo) {
+        PackageManager pm = context.getApplicationContext().getPackageManager();
         return activityInfo == null ? null : activityInfo.loadLabel(pm).toString();
     }
 
     @Nullable
-    public static ComponentName getLauncherActivity(@NonNull Context context,
-                                                    @Nullable String packageName) {
+    public static ComponentName getLauncherActivity(@NonNull Context context, String packageName) {
         if (TextUtils.isEmpty(packageName)) {
             Log.e(TAG, "Cannot get launcher activity. The given packageName is empty.");
             return null;
         }
-        PackageManager pm = context.getPackageManager();
+        PackageManager pm = context.getApplicationContext().getPackageManager();
         Intent launchIntent = pm.getLaunchIntentForPackage(packageName);
         return launchIntent == null ? null : launchIntent.getComponent();
     }
@@ -329,34 +358,13 @@ public class ApplicationUtils {
      */
     public static List<ResolveInfo> getLauncherActivityList(@NonNull Context context,
                                                             @Nullable String packageName) {
-        PackageManager pm = context.getPackageManager();
+        PackageManager pm = context.getApplicationContext().getPackageManager();
         Intent intent = new Intent(Intent.ACTION_MAIN);
         intent.addCategory(Intent.CATEGORY_LAUNCHER);
         if (!TextUtils.isEmpty(packageName)) {
             intent.setPackage(packageName);
         }
         return pm.queryIntentActivities(intent, 0);
-    }
-
-    @Nullable
-    public static ResolveInfo getIntentActivity(@NonNull Context context,
-                                                @Nullable String packageName,
-                                                @Nullable String activityName) {
-        if (TextUtils.isEmpty(packageName)) {
-            Log.e(TAG, "Cannot get intent activity. The given packageName is null or empty.");
-            return null;
-        }
-        if (TextUtils.isEmpty(activityName)) {
-            Log.e(TAG, "Cannot get intent activity. The given activityName is null or empty.");
-            return null;
-        }
-        List<ResolveInfo> intentActivities = getLauncherActivityList(context, packageName);
-        for (ResolveInfo resolveInfo : intentActivities) {
-            if (Objects.equals(getActivityName(resolveInfo), activityName)) {
-                return resolveInfo;
-            }
-        }
-        return null;
     }
 
     /**
@@ -374,7 +382,8 @@ public class ApplicationUtils {
             if (resolveInfo == null || resolveInfo.activityInfo == null) {
                 continue;
             }
-            activityModelList.add(new ActivityModel(context, resolveInfo.activityInfo));
+            ActivityModel activityModel = ActivityModel.fromActivityInfo(context, resolveInfo.activityInfo);
+            activityModelList.add(activityModel);
         }
         return activityModelList;
     }
@@ -388,5 +397,61 @@ public class ApplicationUtils {
                                       @Nullable String packageName,
                                       @Nullable String activityName) {
         return getActivityInfo(context, packageName, activityName) != null;
+    }
+
+    @Nullable
+    public static PermissionInfo getPermissionInfo(@NonNull Context context, String permissionName) {
+        PackageManager pm = context.getApplicationContext().getPackageManager();
+        try {
+            return pm.getPermissionInfo(permissionName, 0);
+        } catch (PackageManager.NameNotFoundException e) {
+            Log.e(TAG, "Failed to get permission info. Failed to find a permission with the given name.", e);
+            return null;
+        }
+    }
+
+    @Nullable
+    public static String getPermissionLabel(@NonNull Context context, PermissionInfo permissionInfo) {
+        if (permissionInfo == null) {
+            return null;
+        }
+        PackageManager pm = context.getApplicationContext().getPackageManager();
+        return permissionInfo.loadLabel(pm).toString();
+    }
+
+    @Nullable
+    public static String getPermissionDescription(@NonNull Context context, PermissionInfo permissionInfo) {
+        if (permissionInfo == null) {
+            return null;
+        }
+        PackageManager pm = context.getApplicationContext().getPackageManager();
+        CharSequence charSequence = permissionInfo.loadDescription(pm);
+        return charSequence == null ? null : charSequence.toString();
+    }
+
+    /**
+     * Get sorted permissions (defined, requested and those don't exist in the system) of the
+     * package with the given {@code packageName}.
+     */
+    public static SortedPermissions getSortedPermissions(@NonNull Context context,
+                                                         String packageName) {
+        PackageInfo packageInfo = getPackageInfo(context, packageName, PackageManager.GET_PERMISSIONS);
+        SortedPermissions sortedPermissions = new SortedPermissions();
+        if (packageInfo != null) {
+            if (packageInfo.permissions != null) {
+                sortedPermissions.permissionDefinedList.addAll(Arrays.asList(packageInfo.permissions));
+            }
+            if (packageInfo.requestedPermissions != null) {
+                for (String permission : packageInfo.requestedPermissions) {
+                    PermissionInfo permissionInfo = getPermissionInfo(context, permission);
+                    if (permissionInfo == null) {
+                        sortedPermissions.permissionNotFoundList.add(permission);
+                    } else {
+                        sortedPermissions.permissionRequestedList.add(permissionInfo);
+                    }
+                }
+            }
+        }
+        return sortedPermissions;
     }
 }

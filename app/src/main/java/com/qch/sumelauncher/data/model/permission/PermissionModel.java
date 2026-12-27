@@ -1,21 +1,34 @@
 package com.qch.sumelauncher.data.model.permission;
 
 import android.content.Context;
-import android.content.pm.PackageManager;
 import android.content.pm.PermissionInfo;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+
+import com.qch.sumelauncher.utils.ApplicationUtils;
 
 public class PermissionModel {
     private final String name;
     private final String label;
+    @Nullable
     private final String description;
 
-    public PermissionModel(Context context, PermissionInfo permissionInfo) {
-        this.name = permissionInfo.name;
-        PackageManager pm = context.getPackageManager();
-        this.label = permissionInfo.loadLabel(pm).toString();
-        CharSequence descriptionCS = permissionInfo.loadDescription(pm);
-        this.description = descriptionCS == null ? "" : descriptionCS.toString();
+    public PermissionModel(String name, String label, @Nullable String description) {
+        this.name = name;
+        this.label = label;
+        this.description = description;
     }
+
+    public static PermissionModel fromPermissionInfo(@NonNull Context context,
+                                              PermissionInfo permissionInfo) {
+
+        String name = permissionInfo.name;
+        String label = ApplicationUtils.getPermissionLabel(context, permissionInfo);
+        String description = ApplicationUtils.getPermissionDescription(context, permissionInfo);
+        return new PermissionModel(name, label, description);
+    }
+
 
     public String getName() {
         return name;
@@ -25,6 +38,7 @@ public class PermissionModel {
         return label;
     }
 
+    @Nullable
     public String getDescription() {
         return description;
     }

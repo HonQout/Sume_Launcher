@@ -2,9 +2,20 @@
 <resources>
     <color name="transparent">#00000000</color>
     <color name="black">#FF000000</color>
+    <color name="dark_gray_1">#FF111111</color>
+    <color name="dark_gray_2">#FF222222</color>
+    <color name="dark_gray_3">#FF333333</color>
     <color name="dark_gray">#FF444444</color>
+    <color name="dark_gray_5">#FF555555</color>
+    <color name="dark_gray_6">#FF666666</color>
+    <color name="dark_gray_7">#FF777777</color>
     <color name="gray">#FF888888</color>
+    <color name="light_gray_9">#FF999999</color>
+    <color name="light_gray_a">#FFAAAAAA</color>
+    <color name="light_gray_b">#FFBBBBBB</color>
     <color name="light_gray">#FFCCCCCC</color>
+    <color name="light_gray_d">#FFDDDDDD</color>
+    <color name="light_gray_e">#FFEEEEEE</color>
     <color name="white">#FFFFFFFF</color>
 
     <color name="windowBackgroundColor">#FFFFFFFF</color>
@@ -12,5 +23,6 @@
     <color name="batteryBorderColor">@color/black</color>
     <color name="batteryCapColor">@color/black</color>
     <color name="batteryFillColor">@color/dark_gray</color>
-    <color name="batteryLightningColor">@color/gray</color>
+    <color name="batteryLightningColor">@color/white</color>
+    <color name="batteryLightningStrokeColor">@color/black</color>
 </resources>

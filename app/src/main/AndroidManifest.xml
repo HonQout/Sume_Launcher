@@ -72,7 +72,7 @@
         </activity>
 
         <activity
-            android:name=".ui.settings.root.SettingsActivity"
+            android:name=".ui.settings.activity.SettingsActivity"
             android:configChanges="keyboard|keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize"
             android:enabled="true"
             android:exported="true"

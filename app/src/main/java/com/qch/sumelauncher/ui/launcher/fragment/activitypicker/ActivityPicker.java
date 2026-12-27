@@ -5,6 +5,7 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.Window;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -26,7 +27,6 @@ import com.qch.sumelauncher.utils.UIUtils;
 import java.util.ArrayList;
 
 public class ActivityPicker extends DialogFragment {
-    private static final String TAG = "ActivityPicker";
     private ActivityPickerBinding binding;
     private LauncherViewModel launcherViewModel;
     private SettingsViewModel settingsViewModel;
@@ -52,6 +52,7 @@ public class ActivityPicker extends DialogFragment {
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        setStyle(STYLE_NORMAL, R.style.InkDialogStyle);
         launcherViewModel = new ViewModelProvider(requireActivity()).get(LauncherViewModel.class);
         settingsViewModel = new ViewModelProvider(requireActivity()).get(SettingsViewModel.class);
     }
@@ -146,11 +147,14 @@ public class ActivityPicker extends DialogFragment {
     public void onStart() {
         super.onStart();
         Dialog dialog = getDialog();
-        if (dialog != null && dialog.getWindow() != null) {
-            dialog.getWindow().setLayout(
-                    ViewGroup.LayoutParams.MATCH_PARENT,
-                    ViewGroup.LayoutParams.MATCH_PARENT
-            );
+        if (dialog == null) {
+            return;
         }
+        Window window = dialog.getWindow();
+        if (window == null) {
+            return;
+        }
+        window.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
+        window.setBackgroundDrawableResource(R.drawable.ink_full_screen_dialog);
     }
 }

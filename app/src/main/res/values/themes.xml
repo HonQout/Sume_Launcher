@@ -2,7 +2,10 @@
     <!-- Base application theme. -->
     <style name="Base.Theme.SumeLauncher" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="preferenceTheme">@style/MyPreferenceTheme</item>
-        <item name="colorOnSurfaceVariant">@color/black</item>
+        <item name="colorSurface">@color/white</item>
+        <item name="colorSurfaceContainer">@color/light_gray_e</item>
+        <item name="colorOnSurface">@color/black</item>
+        <item name="colorOnSurfaceVariant">@color/dark_gray_2</item>
         <item name="android:windowBackground">@color/white</item>
     </style>
 
@@ -23,7 +26,7 @@
         <item name="android:stateListAnimator">@null</item>
     </style>
 
-    <style name="MySwitchStyle" parent="Widget.AppCompat.CompoundButton.Switch">
+    <style name="InkSwitchStyle" parent="Widget.AppCompat.CompoundButton.Switch">
         <item name="android:thumb">@drawable/custom_switch_thumb</item>
         <item name="track">@drawable/custom_switch_track</item>
         <item name="splitTrack">false</item>
@@ -37,9 +40,27 @@
         <item name="android:focusable">false</item>
     </style>
 
-    <style name="NoAnimationDialog" parent="@android:style/Theme.Dialog">
+    <style name="DialogPositiveButton" parent="Widget.AppCompat.Button.ButtonBar.AlertDialog">
+        <item name="android:textColor">?attr/colorOnSurface</item>
+    </style>
+
+    <style name="DialogNeutralButton" parent="Widget.AppCompat.Button.ButtonBar.AlertDialog">
+        <item name="android:textColor">?attr/colorOnSurface</item>
+    </style>
+
+    <style name="DialogNegativeButton" parent="Widget.AppCompat.Button.ButtonBar.AlertDialog">
+        <item name="android:textColor">?attr/colorOnSurface</item>
+    </style>
+
+    <style name="InkDialogStyle" parent="Theme.AppCompat.DayNight.Dialog">
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:backgroundDimEnabled">false</item>
+        <item name="android:windowElevation">0dp</item>
         <item name="android:windowAnimationStyle">@null</item>
         <item name="android:windowEnterAnimation">@null</item>
         <item name="android:windowExitAnimation">@null</item>
+        <item name="buttonBarPositiveButtonStyle">@style/DialogPositiveButton</item>
+        <item name="buttonBarNeutralButtonStyle">@style/DialogNeutralButton</item>
+        <item name="buttonBarNegativeButtonStyle">@style/DialogNegativeButton</item>
     </style>
 </resources>

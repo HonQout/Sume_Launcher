@@ -1,58 +1,49 @@
 package com.qch.sumelauncher.ui.launcher.activity;
 
 import android.app.Application;
-import android.content.pm.LauncherApps;
-import android.os.UserHandle;
 import android.util.Log;
 
 import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
 import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MediatorLiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.Transformations;
 
-import com.qch.sumelauncher.application.MyApplication;
-import com.qch.sumelauncher.compat.ListCompat;
+import com.qch.sumelauncher.data.model.event.PackageEvent;
 import com.qch.sumelauncher.data.model.launcher.ActivityModel;
 import com.qch.sumelauncher.data.model.launcher.GridSize;
 import com.qch.sumelauncher.data.model.launcher.IconModel;
 import com.qch.sumelauncher.data.model.launcher.PageWithIconModels;
-import com.qch.sumelauncher.data.repository.AppRepository;
+import com.qch.sumelauncher.data.repository.app.AppRepository;
 import com.qch.sumelauncher.multithread.AppExecutors;
+import com.qch.sumelauncher.persistence.PreferenceRepository;
 import com.qch.sumelauncher.room.entity.IconEntity;
 import com.qch.sumelauncher.room.relation.PageWithIconEntities;
 import com.qch.sumelauncher.room.repository.LauncherRepository;
 import com.qch.sumelauncher.utils.ApplicationUtils;
+import com.qch.sumelauncher.utils.CollectionUtils;
 
-import java.text.Collator;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.Objects;
 
+import javax.inject.Inject;
+
+import dagger.hilt.android.lifecycle.HiltViewModel;
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
 import io.reactivex.rxjava3.core.Completable;
 import io.reactivex.rxjava3.disposables.CompositeDisposable;
 import io.reactivex.rxjava3.disposables.Disposable;
 import io.reactivex.rxjava3.schedulers.Schedulers;
 
+@HiltViewModel
 public class LauncherViewModel extends AndroidViewModel {
     private static final String TAG = "LauncherViewModel";
 
     public enum LauncherState {
         LAUNCHER,
         APPS
-    }
-
-    public enum AppListOp {
-        INIT,
-        ADD,
-        REMOVE,
-        REPLACE,
-        DISABLE,
-        ENABLE
     }
 
     public enum InsertPagePosition {
@@ -69,152 +60,72 @@ public class LauncherViewModel extends AndroidViewModel {
     private final MutableLiveData<Integer> mDrawerColumnCount = new MutableLiveData<>();
     private LauncherState launcherState = LauncherState.LAUNCHER;
     private int currentPageIndex;
-
-    // persistence
-    private final CompositeDisposable compositeDisposable = new CompositeDisposable();
-
     // repository
     private LauncherRepository launcherRepository;
-    private AppRepository appRepository;
+    private final AppRepository appRepository;
+    private final PreferenceRepository preferenceRepository;
+    // rxjava3
+    private final CompositeDisposable compositeDisposable = new CompositeDisposable();
 
-    public LauncherViewModel(@NonNull Application application) {
+    @Inject
+    public LauncherViewModel(@NonNull Application application,
+                             AppRepository appRepository,
+                             PreferenceRepository preferenceRepository) {
         super(application);
-        launcherRepository = new LauncherRepository(getApplication());
-        initLauncherApps();
-        initLauncherLayout();
-        initDisposable();
+        this.appRepository = appRepository;
+        this.preferenceRepository = preferenceRepository;
+        init();
     }
 
     @Override
     protected void onCleared() {
         super.onCleared();
-        appRepository.unregister();
         compositeDisposable.clear();
     }
 
-    public void onLocaleChange() {
-        updateActivityModelList(AppListOp.INIT, null);
-        refreshPagedIconModelList();
-    }
-
-    private void initLauncherApps() {
-        appRepository = new AppRepository(
-                getApplication(),
-                new LauncherApps.Callback() {
-                    @Override
-                    public void onPackageAdded(String packageName, UserHandle user) {
-                        updateActivityModelList(AppListOp.ADD, packageName);
-                    }
-
-                    @Override
-                    public void onPackageChanged(String packageName, UserHandle user) {
-                        updateActivityModelList(AppListOp.REPLACE, packageName);
-                    }
-
-                    @Override
-                    public void onPackageRemoved(String packageName, UserHandle user) {
-                        updateActivityModelList(AppListOp.REMOVE, packageName);
-                    }
-
-                    @Override
-                    public void onPackagesAvailable(String[] packageNames, UserHandle user, boolean replacing) {
-
-                    }
-
-                    @Override
-                    public void onPackagesUnavailable(String[] packageNames, UserHandle user, boolean replacing) {
-
-                    }
-
-                    @Override
-                    public void onPackagesSuspended(String[] packageNames, UserHandle user) {
-                        for (String packageName : packageNames) {
-                            updateActivityModelList(AppListOp.DISABLE, packageName);
-                        }
-                    }
-
-                    @Override
-                    public void onPackagesUnsuspended(String[] packageNames, UserHandle user) {
-                        for (String packageName : packageNames) {
-                            updateActivityModelList(AppListOp.ENABLE, packageName);
-                        }
-                    }
-                }
-        );
-        appRepository.register();
-    }
-
-    private void initDisposable() {
-        // grid_size
-        Disposable disposable = MyApplication.getPreferenceDataStoreImpl()
+    private void init() {
+        // app repository
+        Disposable disposable1 = appRepository.observeAppListSnapshot()
+                .observeOn(AndroidSchedulers.mainThread())
+                .subscribe(
+                        appListSnapshot -> {
+                            mActivityModelList.postValue(appListSnapshot.list);
+                            PackageEvent packageEvent = appListSnapshot.lastEvent;
+                            if (packageEvent instanceof PackageEvent.PackageRemoved) {
+                                String packageName = ((PackageEvent.PackageRemoved) packageEvent).packageName;
+                                deleteIconsByPackageAsync(packageName);
+                            } else if (packageEvent instanceof PackageEvent.PackagesSuspended) {
+                                List<String> packageNames = ((PackageEvent.PackagesSuspended) packageEvent).packageNames;
+                                for (String packageName : packageNames) {
+                                    deleteIconsByPackageAsync(packageName);
+                                }
+                            } else if (packageEvent instanceof PackageEvent.PackageChanged) {
+                                String packageName = ((PackageEvent.PackageChanged) packageEvent).packageName;
+                                deleteInvalidIconsByPackageAsync(packageName);
+                            }
+                        },
+                        throwable -> Log.e(TAG, "Stream error", throwable)
+                );
+        compositeDisposable.add(disposable1);
+        // grid size
+        Disposable disposable2 = preferenceRepository
                 .getStringFlowable("grid_size", GridSize.DEFAULT_VALUE.toString())
                 .subscribe(string -> {
                             GridSize gridSize = GridSize.parse(string, GridSize.DEFAULT_VALUE);
                             mGridSize.postValue(gridSize);
-                            updateActivityModelList(AppListOp.INIT, null);
                         },
                         throwable -> Log.e(TAG, "Cannot get value of key grid_size.", throwable)
                 );
-        compositeDisposable.add(disposable);
-    }
-
-    private void sortActivityModelList(List<ActivityModel> list) {
-        Collator collator = Collator.getInstance();
-        if (list != null) {
-            Collections.sort(list, (o1, o2) -> {
-                String label1 = o1.getLabel();
-                String label2 = o2.getLabel();
-                return collator.compare(label1, label2);
-            });
-        }
-    }
-
-    private void updateActivityModelList(AppListOp op, @Nullable String packageName) {
-        AppExecutors.getInstance().cpu().execute(() -> {
-                    List<ActivityModel> list;
-                    if (mActivityModelList.getValue() == null || op == AppListOp.INIT) {
-                        // initialize
-                        list = new ArrayList<>(appRepository.getLaunchableActivityModels(getApplication(), null));
-                        sortActivityModelList(list);
-                    } else {
-                        list = new ArrayList<>(mActivityModelList.getValue());
-                    }
-                    if (packageName != null) {
-                        // Update ActivityModelList
-                        if (op == AppListOp.REMOVE || op == AppListOp.REPLACE || op == AppListOp.DISABLE) {
-                            try {
-                                list.removeIf(item -> Objects.equals(packageName, item.getPackageName()));
-                            } catch (Exception e) {
-                                Log.e(TAG, "Failed to remove activity models of " + packageName);
-                            }
-                        }
-                        if (op == AppListOp.ADD || op == AppListOp.REPLACE || op == AppListOp.ENABLE) {
-                            try {
-                                list.addAll(appRepository.getLaunchableActivityModels(getApplication(), packageName));
-                            } catch (Exception e) {
-                                Log.e(TAG, "Failed to add activity models of " + packageName);
-                            }
-                            sortActivityModelList(list);
-                        }
-                        // Update Database
-                        if (op == AppListOp.REMOVE || op == AppListOp.DISABLE) {
-                            deleteIconsByPackageAsync(packageName);
-                        }
-                        if (op == AppListOp.REPLACE) {
-                            deleteInvalidIconsByPackageAsync(packageName);
-                        }
-                    } else if (op != AppListOp.INIT) {
-                        Log.e(TAG, "Package name is null. Specified operation has not been executed.");
-                    }
-                    mActivityModelList.postValue(list);
-                }
-        );
+        compositeDisposable.add(disposable2);
+        // database
+        launcherRepository = new LauncherRepository(getApplication());
+        initLauncherLayout();
     }
 
     private void initLauncherLayout() {
-        LiveData<List<PageWithIconEntities>> rawPagedIconEntityList
-                = Transformations.switchMap(mGridSize, gridSize ->
-                gridSize == null ? new MutableLiveData<>(Collections.emptyList()) :
+        LiveData<List<PageWithIconEntities>> rawPagedIconEntityList = Transformations.switchMap(
+                mGridSize,
+                gridSize -> gridSize == null ? new MutableLiveData<>(Collections.emptyList()) :
                         launcherRepository.getPagedIconListInLayout(gridSize.toString())
         );
         pagedIconModelList.addSource(rawPagedIconEntityList, rawList -> {
@@ -253,14 +164,16 @@ public class LauncherViewModel extends AndroidViewModel {
                 }
             });
         });
-        pageCount = Transformations.switchMap(mGridSize, gridSize ->
-                launcherRepository.getPageCount(gridSize.toString()));
+        pageCount = Transformations.switchMap(
+                mGridSize,
+                gridSize -> launcherRepository.getPageCount(gridSize.toString())
+        );
     }
 
     private void refreshPagedIconModelList() {
         AppExecutors.getInstance().cpu().execute(() -> {
             List<PageWithIconEntities> pageWithIconEntitiesList = pagedIconEntityList.getValue();
-            if (ListCompat.isNullOrEmpty(pageWithIconEntitiesList)) {
+            if (CollectionUtils.isNullOrEmpty(pageWithIconEntitiesList)) {
                 return;
             }
             List<PageWithIconModels> pageWithIconModelsList = new ArrayList<>();

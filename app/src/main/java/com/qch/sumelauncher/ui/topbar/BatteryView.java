@@ -17,8 +17,9 @@ public class BatteryView extends View {
     private final float horizontalPadding = 2f;
     private final float verticalPadding = 2f;
     private final float borderWidth = 2f;
-    private final float borderCornerRadius = 12f;
+    private final float borderCornerRadius = 10f;
     private final float fillCornerRadius = 8f;
+    private final float lightningStrokeWidth = 2f;
     private int level = 100;
     private boolean isCharging = false;
 
@@ -26,6 +27,7 @@ public class BatteryView extends View {
     private Paint capPaint;
     private Paint fillPaint;
     private Paint lightningPaint;
+    private Paint lightningStrokePaint;
 
     private RectF bodyRect = new RectF();
     private RectF capRect = new RectF();
@@ -50,10 +52,12 @@ public class BatteryView extends View {
     }
 
     private void init() {
-        int borderColor = getContext().getColor(R.color.batteryBorderColor);
-        int capColor = getContext().getColor(R.color.batteryCapColor);
-        int fillColor = getContext().getColor(R.color.batteryFillColor);
-        int lightningColor = getContext().getColor(R.color.batteryLightningColor);
+        Context context = getContext();
+        int borderColor = context.getColor(R.color.batteryBorderColor);
+        int capColor = context.getColor(R.color.batteryCapColor);
+        int fillColor = context.getColor(R.color.batteryFillColor);
+        int lightningColor = context.getColor(R.color.batteryLightningColor);
+        int lightningStrokeColor = context.getColor(R.color.batteryLightningStrokeColor);
 
         borderPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         borderPaint.setStyle(Paint.Style.STROKE);
@@ -71,6 +75,13 @@ public class BatteryView extends View {
         lightningPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         lightningPaint.setStyle(Paint.Style.FILL);
         lightningPaint.setColor(lightningColor);
+
+        lightningStrokePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        lightningStrokePaint.setStyle(Paint.Style.STROKE);
+        lightningStrokePaint.setStrokeWidth(lightningStrokeWidth);
+        lightningStrokePaint.setStrokeJoin(Paint.Join.ROUND);
+        lightningStrokePaint.setStrokeCap(Paint.Cap.ROUND);
+        lightningStrokePaint.setColor(lightningStrokeColor);
     }
 
     public void setLevel(int level) {
@@ -105,6 +116,7 @@ public class BatteryView extends View {
 
         if (isCharging) {
             calculateLightningPath();
+            canvas.drawPath(lightningPath, lightningStrokePaint);
             canvas.drawPath(lightningPath, lightningPaint);
         }
     }

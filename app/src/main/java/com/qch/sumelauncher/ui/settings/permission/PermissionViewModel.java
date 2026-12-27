@@ -1,48 +1,40 @@
 package com.qch.sumelauncher.ui.settings.permission;
 
-import android.app.Activity;
 import android.app.Application;
-import android.content.Context;
-import android.content.pm.PackageInfo;
-import android.content.pm.PermissionInfo;
 import android.util.Log;
 
 import androidx.annotation.NonNull;
-import androidx.appcompat.app.AlertDialog;
 import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
-import com.qch.sumelauncher.application.MyApplication;
-import com.qch.sumelauncher.R;
 import com.qch.sumelauncher.data.model.permission.PermissionModel;
-import com.qch.sumelauncher.data.model.permission.SortedPermissions;
-import com.qch.sumelauncher.multithread.AppExecutors;
-import com.qch.sumelauncher.utils.ApplicationUtils;
-import com.qch.sumelauncher.utils.DialogUtils;
-import com.qch.sumelauncher.utils.PackageUtils;
+import com.qch.sumelauncher.data.repository.permission.PermissionRepository;
 
-import java.text.Collator;
-import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
-import java.util.Locale;
 
+import javax.inject.Inject;
+
+import dagger.hilt.android.lifecycle.HiltViewModel;
+import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
 import io.reactivex.rxjava3.disposables.CompositeDisposable;
 import io.reactivex.rxjava3.disposables.Disposable;
 
+@HiltViewModel
 public class PermissionViewModel extends AndroidViewModel {
     private final String TAG = "PermissionViewModel";
     // data
-    private final MutableLiveData<Boolean> mAnimation = new MutableLiveData<>();
-    private final MutableLiveData<PackageInfo> mPackageInfo = new MutableLiveData<>();
     private final MutableLiveData<List<PermissionModel>> mRequestedPermissionModelList = new MutableLiveData<>();
     // persistence
+    private final PermissionRepository permissionRepository;
+    // rxjava3
     private final CompositeDisposable compositeDisposable = new CompositeDisposable();
 
-    public PermissionViewModel(@NonNull Application application) {
+    @Inject
+    public PermissionViewModel(@NonNull Application application,
+                               PermissionRepository permissionRepository) {
         super(application);
-        initDisposable();
+        this.permissionRepository = permissionRepository;
         init();
     }
 
@@ -52,53 +44,16 @@ public class PermissionViewModel extends AndroidViewModel {
         compositeDisposable.clear();
     }
 
-    private void initDisposable() {
-        // animation
-        Disposable disposable = MyApplication.getPreferenceDataStoreImpl()
-                .getBooleanFlowable("animation", true)
+    private void init() {
+        // permission repository
+        Disposable disposable = permissionRepository.observePermissionListSnapshot()
+                .observeOn(AndroidSchedulers.mainThread())
                 .subscribe(
-                        mAnimation::postValue,
-                        error -> Log.e(TAG, "Failed to get value of key animation.")
+                        permissionListSnapshot ->
+                                mRequestedPermissionModelList.postValue(permissionListSnapshot.list),
+                        throwable -> Log.e(TAG, "Stream error", throwable)
                 );
         compositeDisposable.add(disposable);
-    }
-
-    public void init() {
-        AppExecutors.getInstance().cpu().execute(() -> {
-            Context context = getApplication();
-            PackageInfo packageInfo = ApplicationUtils.getPackageInfo(context, context.getPackageName());
-            mPackageInfo.postValue(packageInfo);
-            SortedPermissions sortedPermissions = PackageUtils.getPermissionSorted(context, context.getPackageName());
-            List<PermissionModel> requestedPermissionModelList = new ArrayList<>();
-            for (PermissionInfo permissionInfo : sortedPermissions.permissionRequestedList) {
-                requestedPermissionModelList.add(new PermissionModel(context, permissionInfo));
-            }
-            sortPermissionModelList(requestedPermissionModelList);
-            mRequestedPermissionModelList.postValue(requestedPermissionModelList);
-        });
-    }
-
-    public void sortPermissionModelList(List<PermissionModel> permissionModelList) {
-        Collator collator = Collator.getInstance(Locale.getDefault());
-        if (permissionModelList != null) {
-            Collections.sort(permissionModelList, (o1, o2) -> {
-                String name1 = o1.getName();
-                String name2 = o2.getName();
-                return collator.compare(name1, name2);
-            });
-        }
-    }
-
-    public void showPermissionDetailDialog(@NonNull Activity activity, PermissionModel permissionModel) {
-        AlertDialog.Builder builder = new AlertDialog.Builder(activity)
-                .setTitle(permissionModel.getLabel())
-                .setMessage(permissionModel.getDescription())
-                .setPositiveButton(R.string.confirm, (dialog, which) -> dialog.dismiss());
-        DialogUtils.show(builder, getAnimationValue());
-    }
-
-    public boolean getAnimationValue() {
-        return mAnimation.getValue() == null || mAnimation.getValue();
     }
 
     public LiveData<List<PermissionModel>> getRequestedPermissionModelList() {

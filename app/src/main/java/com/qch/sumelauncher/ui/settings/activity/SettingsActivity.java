@@ -1,4 +1,4 @@
-package com.qch.sumelauncher.ui.settings.root;
+package com.qch.sumelauncher.ui.settings.activity;
 
 import android.os.Bundle;
 import android.util.Log;
@@ -13,7 +13,11 @@ import androidx.preference.PreferenceFragmentCompat;
 
 import com.qch.sumelauncher.R;
 import com.qch.sumelauncher.databinding.ActivitySettingsBinding;
+import com.qch.sumelauncher.ui.settings.root.SettingsFragment;
 
+import dagger.hilt.android.AndroidEntryPoint;
+
+@AndroidEntryPoint
 public class SettingsActivity extends AppCompatActivity
         implements PreferenceFragmentCompat.OnPreferenceStartFragmentCallback {
     private static final String TAG = "SettingsActivity";

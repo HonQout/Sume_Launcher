@@ -15,7 +15,6 @@ import androidx.lifecycle.MutableLiveData;
 import com.qch.sumelauncher.utils.ConnectivityUtils;
 
 public class AirplaneModeViewModel extends AndroidViewModel {
-    private static final String TAG = "AirplaneModeViewModel";
     // data
     private final MutableLiveData<Boolean> mAirplaneMode = new MutableLiveData<>();
     private final MutableLiveData<AirplaneModeIconState> mIconState = new MutableLiveData<>();

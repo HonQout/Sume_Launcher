@@ -1,4 +1,4 @@
-package com.qch.sumelauncher.compat;
+package com.qch.sumelauncher.utils;
 
 import android.content.res.Configuration;
 import android.content.res.Resources;
@@ -6,12 +6,7 @@ import android.os.Build;
 
 import java.util.Locale;
 
-public class LocaleCompat {
-    // Private constructor prevents this class from being instantiated.
-    private LocaleCompat(){
-
-    }
-
+public class LocaleUtils {
     @SuppressWarnings("deprecation")
     public static Locale getCurrentLocale() {
         Configuration configuration = Resources.getSystem().getConfiguration();

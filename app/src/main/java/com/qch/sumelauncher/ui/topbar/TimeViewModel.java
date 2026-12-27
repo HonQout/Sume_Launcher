@@ -14,8 +14,6 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
 public class TimeViewModel extends AndroidViewModel {
-    private static final String TAG = "TimeViewModel";
-
     // data
     private final MutableLiveData<Long> mCurrentTime = new MutableLiveData<>();
     private final MutableLiveData<String> mCurrentTimeText = new MutableLiveData<>();
@@ -49,6 +47,7 @@ public class TimeViewModel extends AndroidViewModel {
                 currentTime,
                 DateUtils.FORMAT_NO_YEAR
                         | DateUtils.FORMAT_SHOW_DATE
+                        | DateUtils.FORMAT_ABBREV_MONTH
                         | DateUtils.FORMAT_SHOW_WEEKDAY
                         | DateUtils.FORMAT_ABBREV_WEEKDAY
         ));
