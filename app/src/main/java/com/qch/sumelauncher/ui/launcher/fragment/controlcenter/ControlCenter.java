@@ -120,7 +120,9 @@ public class ControlCenter extends BottomSheetDialogFragment {
         binding.controlCenterRv.setAdapter(adapter);
 
         VerticalGridDecoration verticalGridDecoration = new VerticalGridDecoration(
-                getResources().getInteger(R.integer.control_center_column_count), 20, 20
+                getResources().getInteger(R.integer.control_center_column_count),
+                48,
+                48
         );
         binding.controlCenterRv.addItemDecoration(verticalGridDecoration);
 
@@ -148,5 +150,10 @@ public class ControlCenter extends BottomSheetDialogFragment {
         BottomSheetBehavior<View> behavior = BottomSheetBehavior.from(parent);
         behavior.setState(BottomSheetBehavior.STATE_EXPANDED);
         behavior.setSkipCollapsed(true);
+    }
+
+    @Override
+    public int getTheme() {
+        return R.style.InkBottomSheetDialogTheme;
     }
 }

@@ -19,7 +19,6 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.PopupMenu;
 import androidx.appcompat.widget.SearchView;
@@ -30,10 +29,10 @@ import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.viewpager2.widget.ViewPager2;
 
 import com.qch.sumelauncher.R;
-import com.qch.sumelauncher.application.MyApplication;
 import com.qch.sumelauncher.data.model.launcher.ActivityModel;
 import com.qch.sumelauncher.data.model.launcher.IconModel;
 import com.qch.sumelauncher.databinding.ActivityLauncherBinding;
+import com.qch.sumelauncher.ui.general.InkDialog;
 import com.qch.sumelauncher.ui.recyclerview.adapter.AppGridAdapter;
 import com.qch.sumelauncher.ui.recyclerview.adapter.OnItemClickListener;
 import com.qch.sumelauncher.ui.recyclerview.decoration.VerticalGridDecoration;
@@ -45,7 +44,6 @@ import com.qch.sumelauncher.ui.settings.root.SettingsViewModel;
 import com.qch.sumelauncher.ui.topbar.TopBarView;
 import com.qch.sumelauncher.ui.topbar.RingerModeViewModel;
 import com.qch.sumelauncher.utils.ApplicationUtils;
-import com.qch.sumelauncher.utils.DialogUtils;
 import com.qch.sumelauncher.utils.IntentUtils;
 import com.qch.sumelauncher.utils.PermissionUtils;
 import com.qch.sumelauncher.utils.UIUtils;
@@ -58,8 +56,10 @@ import com.qch.sumelauncher.ui.topbar.WifiViewModel;
 import java.util.ArrayList;
 import java.util.List;
 
+import dagger.hilt.android.AndroidEntryPoint;
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
 
+@AndroidEntryPoint
 public class LauncherActivity extends AppCompatActivity {
     private static final String TAG = "LauncherActivity";
     private ActivityLauncherBinding binding;
@@ -73,6 +73,7 @@ public class LauncherActivity extends AppCompatActivity {
     private BatteryViewModel batteryViewModel;
     private ActivityResultLauncher<String> requestPermissionLauncher;
     private Configuration oldConfig;
+    private OnBackPressedCallback onBackPressedCallback;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -136,10 +137,12 @@ public class LauncherActivity extends AppCompatActivity {
         });
         settingsViewModel.getDisplayBatteryPct().observe(this, shouldDisplay -> {
             if (shouldDisplay) {
-                binding.aLauncherTopBar.addChildView(this,
+                binding.aLauncherTopBar.addChildView(
+                        this,
                         TopBarView.ViewTag.BATTERY_PCT,
                         new TopBarView.BatteryPctExtra(batteryViewModel.getLevelValue()),
-                        TopBarView.ConflictStrategy.REPLACE_EXISTING);
+                        TopBarView.ConflictStrategy.REPLACE_EXISTING
+                );
             } else {
                 binding.aLauncherTopBar.removeChildView(TopBarView.ViewTag.BATTERY_PCT);
             }
@@ -150,18 +153,24 @@ public class LauncherActivity extends AppCompatActivity {
                 binding.aLauncherTopBar.setDateText(currentDateText));
         ringerModeViewModel.getIconState().observe(this, state -> {
             if (state == null) {
-                Log.e(TAG, "Failed to get state of ringer mode icon.");
+                Log.e(TAG, "Cannot get state of ringer mode icon.");
                 return;
             }
             switch (state) {
                 case SILENT: {
-                    binding.aLauncherTopBar.modifyOrAddChildView(this,
-                            TopBarView.ViewTag.RINGER_MODE, new TopBarView.IconExtra(R.drawable.baseline_bell_off_24));
+                    binding.aLauncherTopBar.modifyOrAddChildView(
+                            this,
+                            TopBarView.ViewTag.RINGER_MODE,
+                            new TopBarView.IconExtra(R.drawable.baseline_bell_off_24)
+                    );
                     break;
                 }
                 case VIBRATE: {
-                    binding.aLauncherTopBar.modifyOrAddChildView(this,
-                            TopBarView.ViewTag.RINGER_MODE, new TopBarView.IconExtra(R.drawable.baseline_vibration_24));
+                    binding.aLauncherTopBar.modifyOrAddChildView(
+                            this,
+                            TopBarView.ViewTag.RINGER_MODE,
+                            new TopBarView.IconExtra(R.drawable.baseline_vibration_24)
+                    );
                     break;
                 }
                 case HIDDEN: {
@@ -172,7 +181,7 @@ public class LauncherActivity extends AppCompatActivity {
         });
         airplaneModeViewModel.getIconState().observe(this, state -> {
             if (state == null) {
-                Log.e(TAG, "Failed to get state of airplane mode icon.");
+                Log.e(TAG, "Cannot get state of airplane mode icon.");
                 return;
             }
             switch (state) {
@@ -193,28 +202,40 @@ public class LauncherActivity extends AppCompatActivity {
         });
         wifiViewModel.getIconState().observe(this, state -> {
             if (state == null) {
-                Log.e(TAG, "Failed to get state of Wi-Fi icon.");
+                Log.e(TAG, "Cannot get state of Wi-Fi icon.");
                 return;
             }
             switch (state) {
                 case NOT_CONNECTED: {
-                    binding.aLauncherTopBar.modifyOrAddChildView(this, TopBarView.ViewTag.WIFI,
-                            new TopBarView.IconExtra(R.drawable.baseline_wifi_null_24));
+                    binding.aLauncherTopBar.modifyOrAddChildView(
+                            this,
+                            TopBarView.ViewTag.WIFI,
+                            new TopBarView.IconExtra(R.drawable.baseline_wifi_null_24)
+                    );
                     break;
                 }
                 case CONNECTED_0: {
-                    binding.aLauncherTopBar.modifyOrAddChildView(this, TopBarView.ViewTag.WIFI,
-                            new TopBarView.IconExtra(R.drawable.baseline_wifi_1_bar_24));
+                    binding.aLauncherTopBar.modifyOrAddChildView(
+                            this,
+                            TopBarView.ViewTag.WIFI,
+                            new TopBarView.IconExtra(R.drawable.baseline_wifi_1_bar_24)
+                    );
                     break;
                 }
                 case CONNECTED_1: {
-                    binding.aLauncherTopBar.modifyOrAddChildView(this, TopBarView.ViewTag.WIFI,
-                            new TopBarView.IconExtra(R.drawable.baseline_wifi_2_bar_24));
+                    binding.aLauncherTopBar.modifyOrAddChildView(
+                            this,
+                            TopBarView.ViewTag.WIFI,
+                            new TopBarView.IconExtra(R.drawable.baseline_wifi_2_bar_24)
+                    );
                     break;
                 }
                 case CONNECTED_2: {
-                    binding.aLauncherTopBar.modifyOrAddChildView(this, TopBarView.ViewTag.WIFI,
-                            new TopBarView.IconExtra(R.drawable.baseline_wifi_3_bar_24));
+                    binding.aLauncherTopBar.modifyOrAddChildView(
+                            this,
+                            TopBarView.ViewTag.WIFI,
+                            new TopBarView.IconExtra(R.drawable.baseline_wifi_3_bar_24)
+                    );
                     break;
                 }
                 case HIDDEN: {
@@ -225,16 +246,15 @@ public class LauncherActivity extends AppCompatActivity {
         });
         bluetoothViewModel.getIconState().observe(this, state -> {
             if (state == null) {
-                Log.e(TAG, "Failed to get state of bluetooth state icon.");
+                Log.e(TAG, "Cannot get state of bluetooth state icon.");
                 return;
             }
             switch (state) {
                 case ENABLED: {
-                    binding.aLauncherTopBar.addChildView(
+                    binding.aLauncherTopBar.modifyOrAddChildView(
                             LauncherActivity.this,
                             TopBarView.ViewTag.BLUETOOTH,
-                            new TopBarView.IconExtra(R.drawable.baseline_bluetooth_24),
-                            TopBarView.ConflictStrategy.REPLACE_EXISTING
+                            new TopBarView.IconExtra(R.drawable.baseline_bluetooth_24)
                     );
                     break;
                 }
@@ -276,10 +296,11 @@ public class LauncherActivity extends AppCompatActivity {
         if (launcherViewModel.getLauncherState() == LauncherViewModel.LauncherState.APPS) {
             binding.aLauncherDrawerLl.setVisibility(View.VISIBLE);
         }
-        // Observe
-        OnBackPressedCallback onBackPressedCallback = new OnBackPressedCallback(true) {
+        // Add a callback of going back
+        onBackPressedCallback = new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
+                Log.i(TAG, "handleOnBackPressed");
                 if (binding.aLauncherDrawerLl.getVisibility() == View.VISIBLE) {
                     binding.aLauncherDrawerLl.setVisibility(View.GONE);
                     binding.aLauncherDrawer.drawerSv.setQuery("", false);
@@ -290,6 +311,7 @@ public class LauncherActivity extends AppCompatActivity {
             }
         };
         getOnBackPressedDispatcher().addCallback(this, onBackPressedCallback);
+        // Observe
         launcherViewModel.getGridSize().observe(this, gridSize -> {
             if (gridSize == null) {
                 Log.e(TAG, "Grid size is null.");
@@ -515,8 +537,6 @@ public class LauncherActivity extends AppCompatActivity {
             int diff = oldConfig.diff(newConfig);
             if ((diff & ActivityInfo.CONFIG_LOCALE) != 0) {
                 timeViewModel.update(getApplicationContext());
-                launcherViewModel.onLocaleChange();
-
                 binding.aLauncherDrawer.drawerSv.setQueryHint(getString(R.string.search_for_apps));
                 binding.aLauncherDrawer.drawerBtnQuit.setText(R.string.quit);
             } else if ((diff & ActivityInfo.CONFIG_ORIENTATION) != 0) {
@@ -528,15 +548,16 @@ public class LauncherActivity extends AppCompatActivity {
     }
 
     private void showPermFineLocationDialog() {
-        AlertDialog.Builder builder = new AlertDialog.Builder(this)
+        new InkDialog.Builder(this)
                 .setTitle(R.string.request_permission)
                 .setMessage(R.string.perm_fine_location_reason)
                 .setPositiveButton(R.string.app_info, (dialog, which) ->
                         IntentUtils.openAppDetailsPage(this, this.getPackageName()))
                 .setNeutralButton(R.string.deny, (dialog, which) ->
-                        MyApplication.getPreferenceDataStoreImpl().putBoolean("ask_for_perm_fine_location", false))
-                .setNegativeButton(R.string.cancel, null);
-        DialogUtils.show(builder, settingsViewModel.getAnimationValue());
+                        settingsViewModel.setAskForPermFinePermission(false))
+                .setNegativeButton(R.string.cancel, null)
+                .create()
+                .show();
     }
 
     private void launcherPageUp() {
@@ -558,26 +579,6 @@ public class LauncherActivity extends AppCompatActivity {
                 currentItem += 1;
                 viewPager2.setCurrentItem(currentItem, false);
             }
-        }
-    }
-
-    private static void handleLaunchActivityResult(@NonNull Context context,
-                                                   IntentUtils.LaunchActivityResult result) {
-        switch (result) {
-            case NOT_EXPORTED: {
-                Toast.makeText(context, R.string.cannot_access_unexported_activity, Toast.LENGTH_SHORT).show();
-                break;
-            }
-            case REQUIRE_EXTRA_PERMISSION: {
-                Toast.makeText(context, R.string.activity_requires_extra_permission, Toast.LENGTH_SHORT).show();
-                break;
-            }
-            case NOT_FOUND: {
-                Toast.makeText(context, R.string.cannot_find_activity, Toast.LENGTH_SHORT).show();
-                break;
-            }
-            default:
-                break;
         }
     }
 
@@ -763,7 +764,10 @@ public class LauncherActivity extends AppCompatActivity {
     }
 
     private void requestUninstallApp(String packageName) {
-        IntentUtils.requestUninstallApp(LauncherActivity.this, packageName, new IntentUtils.OnRequestUninstallApp() {
+        IntentUtils.requestUninstallApp(
+                LauncherActivity.this,
+                packageName,
+                new IntentUtils.OnRequestUninstallApp() {
             @Override
             public void uninstallThisApp() {
                 showUninstallThisAppDialog();
@@ -792,7 +796,7 @@ public class LauncherActivity extends AppCompatActivity {
     }
 
     private void showUninstallSystemAppDialog(String packageName) {
-        AlertDialog.Builder builder = new AlertDialog.Builder(this)
+        new InkDialog.Builder(this)
                 .setTitle(R.string.hint)
                 .setMessage(R.string.insist_uninstall_system_app)
                 .setPositiveButton(R.string.uninstall, (dialog, which) ->
@@ -800,12 +804,13 @@ public class LauncherActivity extends AppCompatActivity {
                                 this,
                                 IntentUtils.uninstallApp(this, packageName)
                         ))
-                .setNegativeButton(R.string.cancel, null);
-        DialogUtils.show(builder, settingsViewModel.getAnimationValue());
+                .setNegativeButton(R.string.cancel, null)
+                .create()
+                .show();
     }
 
     private void showUninstallThisAppDialog() {
-        AlertDialog.Builder builder = new AlertDialog.Builder(this)
+        new InkDialog.Builder(this)
                 .setTitle(R.string.hint)
                 .setMessage(R.string.insist_uninstall_this_app)
                 .setPositiveButton(R.string.uninstall, (dialog, which) ->
@@ -813,7 +818,8 @@ public class LauncherActivity extends AppCompatActivity {
                                 this,
                                 IntentUtils.uninstallApp(this, getPackageName())
                         ))
-                .setNegativeButton(R.string.cancel, null);
-        DialogUtils.show(builder, settingsViewModel.getAnimationValue());
+                .setNegativeButton(R.string.cancel, null)
+                .create()
+                .show();
     }
 }

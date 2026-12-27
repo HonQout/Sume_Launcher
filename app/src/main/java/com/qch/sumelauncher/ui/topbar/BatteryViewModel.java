@@ -16,7 +16,6 @@ import androidx.lifecycle.MutableLiveData;
 import com.qch.sumelauncher.utils.BatteryUtils;
 
 public class BatteryViewModel extends AndroidViewModel {
-    private static final String TAG = "BatteryViewModel";
     // data
     private final MutableLiveData<Integer> mLevel = new MutableLiveData<>();
     private final MutableLiveData<Boolean> mIsCharging = new MutableLiveData<>();

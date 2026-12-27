@@ -16,7 +16,7 @@ import androidx.annotation.Nullable;
 import androidx.core.os.BundleCompat;
 
 import com.qch.sumelauncher.R;
-import com.qch.sumelauncher.compat.MapCompat;
+import com.qch.sumelauncher.utils.MapUtils;
 import com.qch.sumelauncher.data.model.launcher.Coordinate;
 import com.qch.sumelauncher.data.model.launcher.GridSize;
 import com.qch.sumelauncher.data.model.launcher.IconModel;
@@ -156,7 +156,7 @@ public class LauncherLayout extends ViewGroup {
 
     @Override
     protected void onLayout(boolean changed, int left, int top, int right, int bottom) {
-        if (MapCompat.isNullOrEmpty(iconModelMap) || MapCompat.isNullOrEmpty(iconViewMap)) {
+        if (MapUtils.isNullOrEmpty(iconModelMap) || MapUtils.isNullOrEmpty(iconViewMap)) {
             return;
         }
         for (Map.Entry<Coordinate, IconView> entry : iconViewMap.entrySet()) {

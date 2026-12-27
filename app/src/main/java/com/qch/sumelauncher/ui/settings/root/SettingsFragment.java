@@ -9,25 +9,31 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.ContextCompat;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
 
-import com.qch.sumelauncher.application.MyApplication;
 import com.qch.sumelauncher.R;
 import com.qch.sumelauncher.br.MyDeviceAdminReceiver;
 import com.qch.sumelauncher.persistence.PreferenceDataStoreBridge;
+import com.qch.sumelauncher.persistence.PreferenceRepository;
+import com.qch.sumelauncher.ui.general.InkDialog;
 import com.qch.sumelauncher.utils.ApplicationUtils;
 import com.qch.sumelauncher.utils.DeviceAdminUtils;
-import com.qch.sumelauncher.utils.DialogUtils;
 import com.qch.sumelauncher.utils.IntentUtils;
 
 import java.util.Objects;
 
+import javax.inject.Inject;
+
+import dagger.hilt.android.AndroidEntryPoint;
+
+@AndroidEntryPoint
 public class SettingsFragment extends PreferenceFragmentCompat {
     private static final String TAG = "SettingsFragment";
+    @Inject
+    PreferenceRepository preferenceRepository;
     private PreferenceDataStoreBridge preferenceDataStoreBridge;
     private SettingsViewModel settingsViewModel;
 
@@ -39,7 +45,7 @@ public class SettingsFragment extends PreferenceFragmentCompat {
 
     @Override
     public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
-        preferenceDataStoreBridge = new PreferenceDataStoreBridge(MyApplication.getPreferenceDataStoreImpl());
+        preferenceDataStoreBridge = new PreferenceDataStoreBridge(preferenceRepository);
         getPreferenceManager().setPreferenceDataStore(preferenceDataStoreBridge);
         setPreferencesFromResource(R.xml.root_preferences, rootKey);
 
@@ -61,7 +67,7 @@ public class SettingsFragment extends PreferenceFragmentCompat {
             ComponentName componentName = new ComponentName(requireContext(), MyDeviceAdminReceiver.class);
             boolean isAdminActive = DeviceAdminUtils.isAdminActive(requireContext(), componentName);
 
-            AlertDialog.Builder builder = new AlertDialog.Builder(requireContext())
+            InkDialog.Builder builder = new InkDialog.Builder(requireContext())
                     .setTitle(R.string.device_manager)
                     .setNegativeButton(R.string.cancel, null);
             if (isAdminActive) {
@@ -76,9 +82,9 @@ public class SettingsFragment extends PreferenceFragmentCompat {
                         .setMessage(R.string.device_manager_inactive)
                         .setPositiveButton(R.string.confirm, null);
             }
-            DialogUtils.show(builder, settingsViewModel.getAnimationValue());
+            builder.create().show();
         } else if (Objects.equals(key, "visit_github_page")) {
-            AlertDialog.Builder builder = new AlertDialog.Builder(requireContext())
+            new InkDialog.Builder(requireContext())
                     .setTitle(R.string.visit_github_page)
                     .setMessage(R.string.visit_github_page_message)
                     .setPositiveButton(R.string.visit, (dialog, which) -> {
@@ -92,8 +98,9 @@ public class SettingsFragment extends PreferenceFragmentCompat {
                                 flags
                         );
                     })
-                    .setNegativeButton(R.string.cancel, null);
-            DialogUtils.show(builder, settingsViewModel.getAnimationValue());
+                    .setNegativeButton(R.string.cancel, null)
+                    .create()
+                    .show();
         }
         return super.onPreferenceTreeClick(preference);
     }

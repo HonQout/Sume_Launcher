@@ -12,19 +12,25 @@ import androidx.datastore.rxjava3.RxDataStore;
 
 import java.util.Set;
 
+import javax.inject.Inject;
+import javax.inject.Singleton;
+
+import dagger.hilt.android.qualifiers.ApplicationContext;
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
 import io.reactivex.rxjava3.annotations.NonNull;
 import io.reactivex.rxjava3.core.Flowable;
 import io.reactivex.rxjava3.core.Single;
 import io.reactivex.rxjava3.disposables.Disposable;
 
-public class PreferenceDataStoreImpl {
-    private static final String TAG = "PreferenceDataStoreImpl";
+@Singleton
+public class PreferenceRepository {
+    private static final String TAG = "PreferenceRepository";
     protected static final String NAME = "settings";
     protected final RxDataStore<Preferences> dataStore;
 
-    public PreferenceDataStoreImpl(Context context) {
-        dataStore = new RxPreferenceDataStoreBuilder(context.getApplicationContext(), NAME).build();
+    @Inject
+    public PreferenceRepository(@ApplicationContext Context context) {
+        dataStore = new RxPreferenceDataStoreBuilder(context, NAME).build();
     }
 
     /**
@@ -49,7 +55,6 @@ public class PreferenceDataStoreImpl {
 
     /**
      * Get the boolean value corresponding to the key from the preference data store.
-     * <p>This operation is synchronous.
      */
     public boolean getBoolean(String key, boolean defaultValue) {
         Preferences.Key<Boolean> preferencesKey = PreferencesKeys.booleanKey(key);
@@ -68,7 +73,8 @@ public class PreferenceDataStoreImpl {
     }
 
     /**
-     * Get a Flowable of the boolean value corresponding to the key from the preference data store.
+     * Get a {@link Flowable} of the boolean value corresponding to the key from the preference
+     * data store.
      */
     public Flowable<Boolean> getBooleanFlowable(String key, boolean defValue) {
         Preferences.Key<Boolean> preferencesKey = PreferencesKeys.booleanKey(key);
@@ -88,7 +94,6 @@ public class PreferenceDataStoreImpl {
 
     /**
      * Put an integer value into the preference data store.
-     * <p>This operation is asynchronous.
      */
     public @NonNull Disposable putInteger(String key, int value) {
         Preferences.Key<Integer> preferencesKey = PreferencesKeys.intKey(key);
@@ -108,7 +113,6 @@ public class PreferenceDataStoreImpl {
 
     /**
      * Get the integer value corresponding to the key from the preference data store.
-     * <p>This operation is synchronous.
      */
     public int getInteger(String key, int defaultValue) {
         Preferences.Key<Integer> preferencesKey = PreferencesKeys.intKey(key);
@@ -127,7 +131,8 @@ public class PreferenceDataStoreImpl {
     }
 
     /**
-     * Get a Flowable of the integer value corresponding to the key from the preference data store.
+     * Get a {@link Flowable} of the integer value corresponding to the key from the preference
+     * data store.
      */
     public Flowable<Integer> getIntegerFlowable(String key, int defValue) {
         Preferences.Key<Integer> preferencesKey = PreferencesKeys.intKey(key);
@@ -147,7 +152,6 @@ public class PreferenceDataStoreImpl {
 
     /**
      * Put a long value into the preference data store.
-     * <p>This operation is asynchronous.
      */
     public @NonNull Disposable putLong(String key, long value) {
         Preferences.Key<Long> preferencesKey = PreferencesKeys.longKey(key);
@@ -167,7 +171,6 @@ public class PreferenceDataStoreImpl {
 
     /**
      * Get the long value corresponding to the key from the preference data store.
-     * <p>This operation is synchronous.
      */
     public Long getLong(String key, long defaultValue) {
         Preferences.Key<Long> preferencesKey = PreferencesKeys.longKey(key);
@@ -186,7 +189,8 @@ public class PreferenceDataStoreImpl {
     }
 
     /**
-     * Get a Flowable of the long value corresponding to the key from the preference data store.
+     * Get a {@link Flowable} of the long value corresponding to the key from the preference data
+     * store.
      */
     public Flowable<Long> getLongFlowable(String key, long defValue) {
         Preferences.Key<Long> preferencesKey = PreferencesKeys.longKey(key);
@@ -206,7 +210,6 @@ public class PreferenceDataStoreImpl {
 
     /**
      * Put a float value into the preference data store.
-     * <p>This operation is asynchronous.
      */
     public @NonNull Disposable putFloat(String key, float value) {
         Preferences.Key<Float> preferencesKey = PreferencesKeys.floatKey(key);
@@ -226,7 +229,6 @@ public class PreferenceDataStoreImpl {
 
     /**
      * Get the float value corresponding to the key from the preference data store.
-     * <p>This operation is synchronous.
      */
     public float getFloat(String key, float defaultValue) {
         Preferences.Key<Float> preferencesKey = PreferencesKeys.floatKey(key);
@@ -245,7 +247,8 @@ public class PreferenceDataStoreImpl {
     }
 
     /**
-     * Get a Flowable of the float value corresponding to the key from the preference data store.
+     * Get a {@link Flowable} of the float value corresponding to the key from the preference data
+     * store.
      */
     public Flowable<Float> getFloatFlowable(String key, float defValue) {
         Preferences.Key<Float> preferencesKey = PreferencesKeys.floatKey(key);
@@ -265,7 +268,6 @@ public class PreferenceDataStoreImpl {
 
     /**
      * Put a string value into the preference data store.
-     * <p>This operation is asynchronous.
      */
     public @NonNull Disposable putString(String key, String value) {
         Preferences.Key<String> preferencesKey = PreferencesKeys.stringKey(key);
@@ -284,7 +286,6 @@ public class PreferenceDataStoreImpl {
 
     /**
      * Get the string value corresponding to the key from the preference data store.
-     * <p>This operation is synchronous.
      */
     public String getString(String key, String defaultValue) {
         Preferences.Key<String> preferencesKey = PreferencesKeys.stringKey(key);
@@ -303,7 +304,8 @@ public class PreferenceDataStoreImpl {
     }
 
     /**
-     * Get a Flowable of the string value corresponding to the key from the preference data store.
+     * Get a {@link Flowable} of the string value corresponding to the key from the preference data
+     * store.
      */
     public Flowable<String> getStringFlowable(String key, String defValue) {
         Preferences.Key<String> preferencesKey = PreferencesKeys.stringKey(key);
@@ -323,7 +325,6 @@ public class PreferenceDataStoreImpl {
 
     /**
      * Put a string set value into the preference data store.
-     * <p>This operation is asynchronous.
      */
     public @NonNull Disposable putStringSet(String key, Set<String> values) {
         Preferences.Key<Set<String>> preferencesKey = PreferencesKeys.stringSetKey(key);
@@ -343,7 +344,6 @@ public class PreferenceDataStoreImpl {
 
     /**
      * Get the string set value corresponding to the key from the preference data store.
-     * <p>This operation is synchronous.
      */
     public Set<String> getStringSet(String key, Set<String> defaultValues) {
         Preferences.Key<Set<String>> preferencesKey = PreferencesKeys.stringSetKey(key);
@@ -362,7 +362,8 @@ public class PreferenceDataStoreImpl {
     }
 
     /**
-     * Get a Flowable of the string set value corresponding to the key from the preference data store.
+     * Get a {@link Flowable} of the string set value corresponding to the key from the preference
+     * data store.
      */
     public Flowable<Set<String>> getStringSetFlowable(String key, Set<String> defValues) {
         Preferences.Key<Set<String>> preferencesKey = PreferencesKeys.stringSetKey(key);

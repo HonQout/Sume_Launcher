@@ -36,8 +36,17 @@ public class TopBarView extends LinearLayoutCompat {
     }
 
     public enum ConflictStrategy {
+        /**
+         * Keep the existing icon and do not perform adding or replacing.
+         */
         KEEP_EXISTING,
+        /**
+         * Replace the existing icon.
+         */
         REPLACE_EXISTING,
+        /**
+         * Ignore the existing icon and perform adding anyway.
+         */
         IGNORE_EXISTING
     }
 
@@ -132,7 +141,7 @@ public class TopBarView extends LinearLayoutCompat {
     /**
      * Add a child view to the area of status views.
      *
-     * @return {@code True} if and only if the view is successfully added, {@code False} otherwise.
+     * @return {@code true} if and only if the view is successfully added, {@code false} otherwise.
      */
     public boolean addChildView(@NonNull Context context,
                                 ViewTag viewTag,

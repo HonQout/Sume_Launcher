@@ -11,13 +11,18 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 
+import com.qch.sumelauncher.R;
 import com.qch.sumelauncher.data.model.permission.PermissionModel;
 import com.qch.sumelauncher.databinding.FragmentPermissionBinding;
+import com.qch.sumelauncher.ui.general.InkDialog;
 import com.qch.sumelauncher.ui.recyclerview.adapter.OnItemClickListener;
 import com.qch.sumelauncher.ui.recyclerview.adapter.PermissionListAdapter;
 
 import java.util.ArrayList;
 
+import dagger.hilt.android.AndroidEntryPoint;
+
+@AndroidEntryPoint
 public class PermissionFragment extends Fragment {
     private static final String TAG = "PermissionFragment";
     private FragmentPermissionBinding binding;
@@ -42,7 +47,12 @@ public class PermissionFragment extends Fragment {
         adapter.setOnItemClickListener(new OnItemClickListener<>() {
             @Override
             public void onItemClick(PermissionModel item, View view) {
-                viewModel.showPermissionDetailDialog(requireActivity(), item);
+                new InkDialog.Builder(requireContext())
+                        .setTitle(item.getLabel())
+                        .setMessage(item.getDescription())
+                        .setPositiveButton(R.string.confirm, (dialog, which) -> dialog.dismiss())
+                        .create()
+                        .show();
             }
 
             @Override

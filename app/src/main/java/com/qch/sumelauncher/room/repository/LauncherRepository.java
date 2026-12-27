@@ -109,7 +109,7 @@ public class LauncherRepository {
                     }
                     // Shift other pages right if necessary
                     if (pageRank < pageCount) {
-                        pageDao.shiftPagesRightSync(layoutName, pageRank);
+                        pageDao.shiftPagesRight(layoutName, pageRank);
                     }
                     // Perform inserting
                     return pageDao.insertPage(new PageEntity(layoutName, pageRank));
@@ -138,7 +138,7 @@ public class LauncherRepository {
                     pageDao.deletePageByPosition(layoutName, pageRank);
                     // Shift other pages left if necessary
                     if (pageRank < pageCount - 1) {
-                        pageDao.shiftPagesLeftSync(layoutName, pageRank);
+                        pageDao.shiftPagesLeft(layoutName, pageRank);
                     }
                     return true;
                 }))

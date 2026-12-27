@@ -44,14 +44,14 @@ public interface PageDao {
      */
     @Query("UPDATE pages SET page_rank = page_rank + 1 " +
             "WHERE layout_name = :layoutName AND page_rank >= :targetPageRank")
-    void shiftPagesRightSync(String layoutName, int targetPageRank);
+    void shiftPagesRight(String layoutName, int targetPageRank);
 
     /**
      * Shift the pages whose {@code pageRank} is bigger than {@code targetPageRank} left.
      */
     @Query("UPDATE pages SET page_rank = page_rank - 1 " +
             "WHERE layout_name = :layoutName AND page_rank > :targetPageRank")
-    void shiftPagesLeftSync(String layoutName, int targetPageRank);
+    void shiftPagesLeft(String layoutName, int targetPageRank);
 
     @Query("SELECT page_id FROM pages WHERE layout_name = :layoutName AND page_rank = :pageRank")
     long getPageIdByPositionSync(String layoutName, int pageRank);

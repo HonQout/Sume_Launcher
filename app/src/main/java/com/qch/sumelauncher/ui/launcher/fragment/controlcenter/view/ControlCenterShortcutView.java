@@ -19,7 +19,6 @@ import com.qch.sumelauncher.R;
 import com.qch.sumelauncher.data.model.controlcenter.ControlCenterItemModel;
 
 public class ControlCenterShortcutView extends AppCompatTextView {
-    private static final String TAG = "ControlCenterShortcutView";
     private final int iconSizePx;
     private final int spacePx;
     private final int labelWidthPx;
