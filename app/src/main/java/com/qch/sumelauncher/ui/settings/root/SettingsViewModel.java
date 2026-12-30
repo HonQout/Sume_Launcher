@@ -25,7 +25,6 @@ public class SettingsViewModel extends AndroidViewModel {
     private final MutableLiveData<Boolean> mAnimation = new MutableLiveData<>();
     private final MutableLiveData<Boolean> mSwitchPageViaScrolling = new MutableLiveData<>();
     private final MutableLiveData<Boolean> mSwitchPageViaVolumeKeys = new MutableLiveData<>();
-    private final MutableLiveData<Boolean> mAskForPermFineLocation = new MutableLiveData<>();
     private final MutableLiveData<Boolean> mDisplayDate = new MutableLiveData<>();
     private final MutableLiveData<Boolean> mDisplayRingerMode = new MutableLiveData<>();
     private final MutableLiveData<Boolean> mDisplayAirplaneMode = new MutableLiveData<>();
@@ -100,14 +99,6 @@ public class SettingsViewModel extends AndroidViewModel {
                         throwable -> Log.e(TAG, "Failed to get value of key switch_page_via_volume_keys.", throwable)
                 )
         );
-        // ask_for_perm_fine_location
-        compositeDisposable.add(preferenceRepository
-                .getBooleanFlowable("ask_for_perm_fine_location", true)
-                .subscribe(
-                        mAskForPermFineLocation::postValue,
-                        throwable -> Log.e(TAG, "Failed to get value of key ask_for_perm_fine_location.", throwable)
-                )
-        );
         // Top bar icon - Date
         compositeDisposable.add(preferenceRepository
                 .getBooleanFlowable("date", true)
@@ -180,14 +171,6 @@ public class SettingsViewModel extends AndroidViewModel {
 
     public boolean getSwitchPageViaVolumeKeysValue() {
         return mSwitchPageViaVolumeKeys.getValue() == null || mSwitchPageViaVolumeKeys.getValue();
-    }
-
-    public void setAskForPermFinePermission(boolean newValue) {
-        preferenceRepository.putBoolean("ask_for_perm_fine_location", newValue);
-    }
-
-    public boolean getAskForPermFineLocationValue() {
-        return mAskForPermFineLocation.getValue() == null || mAskForPermFineLocation.getValue();
     }
 
     public LiveData<Boolean> getDisplayDate() {

@@ -57,7 +57,7 @@ public abstract class LauncherDatabase extends RoomDatabase {
                                             initLayouts(context.getApplicationContext()));
                                 }
                             })
-                            .fallbackToDestructiveMigration(true)
+                            .fallbackToDestructiveMigration()
                             .build();
                 }
             }

@@ -99,6 +99,12 @@ public class CollectionUtils {
         return result;
     }
 
+    /**
+     * Sorts the list according to the specified {@code comparator}.
+     * <p>
+     * The sort is stable. It means that equal elements preserve their order relative to each other
+     * after sorting.
+     */
     public static <T> void sortWith(@NonNull List<T> list,
                                     @NonNull Comparator<T> comparator) {
         if (list.size() <= 1) {
@@ -107,6 +113,12 @@ public class CollectionUtils {
         list.sort(comparator);
     }
 
+    /**
+     * Returns a list of all elements sorted according to the specified {@code comparator}.
+     * <p>
+     * The sort is stable. It means that equal elements preserve their order relative to each other
+     * after sorting.
+     */
     public static <T> List<T> sortedWith(@NonNull Collection<T> collection,
                                          @NonNull Comparator<T> comparator) {
         if (collection.size() <= 1) {
@@ -129,6 +141,11 @@ public class CollectionUtils {
         return result;
     }
 
+    /**
+     * Returns a list containing all elements of the collection.
+     * <p>
+     * This list cannot be modified directly.
+     */
     public static <T> List<T> toList(@Nullable Collection<T> collection) {
         if (collection == null || collection.isEmpty()) {
             return Collections.emptyList();
@@ -145,6 +162,11 @@ public class CollectionUtils {
         return new ArrayList<>(collection);
     }
 
+    /**
+     * Returns a list containing all elements of the collection.
+     * <p>
+     * This list can be modified directly.
+     */
     public static <T> ArrayList<T> toMutableList(@Nullable Collection<T> collection) {
         if (collection == null) {
             return new ArrayList<>();
@@ -152,6 +174,9 @@ public class CollectionUtils {
         return new ArrayList<>(collection);
     }
 
+    /**
+     * Returns a set containing all non-repetitive elements of the collection.
+     */
     public static <T> Set<T> toSet(@Nullable Collection<T> collection) {
         if (collection == null || collection.isEmpty()) {
             return Set.of();
@@ -169,6 +194,10 @@ public class CollectionUtils {
         return set;
     }
 
+    /**
+     * Returns a list of all elements yielded from results of {@code transform} function being
+     * invoked on each element of original collection.
+     */
     public static <T, R> List<R> flatMap(@NonNull Collection<T> source,
                                          @NonNull Function<T, Collection<R>> mapper) {
         List<R> result = new ArrayList<>();

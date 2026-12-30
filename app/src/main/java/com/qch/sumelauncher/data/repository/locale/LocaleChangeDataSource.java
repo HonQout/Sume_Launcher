@@ -107,7 +107,10 @@ public class LocaleChangeDataSource {
             if (!appLocales.isEmpty()) {
                 return appLocales.toLanguageTags();
             }
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            return Locale.getDefault().toLanguageTag();
         }
-        return Locale.getDefault().toLanguageTag();
+        Locale defaultLocale = Locale.getDefault();
+        return defaultLocale.getLanguage() + "_" + defaultLocale.getCountry() + "_" + defaultLocale.getVariant();
     }
 }

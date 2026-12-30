@@ -15,7 +15,6 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 
-import com.qch.sumelauncher.data.model.event.PackageEvent;
 import com.qch.sumelauncher.data.model.launcher.ActivityModel;
 import com.qch.sumelauncher.utils.ArrayUtils;
 import com.qch.sumelauncher.utils.ListWrapper;
@@ -44,8 +43,10 @@ public class PackageManagerDataSource implements AppDataSource {
         List<ResolveInfo> resolveInfos;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             resolveInfos = pm.queryIntentActivities(intent, PackageManager.ResolveInfoFlags.of(PackageManager.MATCH_ALL));
-        } else {
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             resolveInfos = pm.queryIntentActivities(intent, PackageManager.MATCH_ALL);
+        } else {
+            resolveInfos = pm.queryIntentActivities(intent, 0);
         }
         return ListWrapper.fromList(resolveInfos)
                 .mapNotNull(resolveInfo -> {

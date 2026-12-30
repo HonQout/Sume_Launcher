@@ -10,6 +10,7 @@ import android.view.View;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
 
 import com.qch.sumelauncher.R;
 
@@ -35,29 +36,25 @@ public class BatteryView extends View {
     private Path lightningPath = new Path();
 
     public BatteryView(Context context) {
-        this(context, null, 0, 0);
+        this(context, null);
     }
 
     public BatteryView(Context context, @Nullable AttributeSet attrs) {
-        this(context, attrs, 0, 0);
+        this(context, attrs, 0);
     }
 
     public BatteryView(Context context, @Nullable AttributeSet attrs, int defStyleAttr) {
-        this(context, attrs, defStyleAttr, 0);
-    }
-
-    public BatteryView(Context context, @Nullable AttributeSet attrs, int defStyleAttr, int defStyleRes) {
-        super(context, attrs, defStyleAttr, defStyleRes);
+        super(context, attrs, defStyleAttr);
         init();
     }
 
     private void init() {
         Context context = getContext();
-        int borderColor = context.getColor(R.color.batteryBorderColor);
-        int capColor = context.getColor(R.color.batteryCapColor);
-        int fillColor = context.getColor(R.color.batteryFillColor);
-        int lightningColor = context.getColor(R.color.batteryLightningColor);
-        int lightningStrokeColor = context.getColor(R.color.batteryLightningStrokeColor);
+        int borderColor = ContextCompat.getColor(context, R.color.batteryBorderColor);
+        int capColor = ContextCompat.getColor(context, R.color.batteryCapColor);
+        int fillColor = ContextCompat.getColor(context, R.color.batteryFillColor);
+        int lightningColor = ContextCompat.getColor(context, R.color.batteryLightningColor);
+        int lightningStrokeColor = ContextCompat.getColor(context, R.color.batteryLightningStrokeColor);
 
         borderPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         borderPaint.setStyle(Paint.Style.STROKE);

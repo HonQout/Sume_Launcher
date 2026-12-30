@@ -20,6 +20,17 @@
 
     <color name="windowBackgroundColor">#FFFFFFFF</color>
 
+    <color name="textColorPrimary">#FF1C1B1F</color>
+
+    <color name="iconFillColor">@color/dark_gray_1</color>
+
+    <color name="buttonBorderColor">@color/black</color>
+
+    <color name="dialogContainerColor">@color/white</color>
+    <color name="dialogBorderColor">#FF79747E</color>
+
+    <color name="surfaceContainer">@color/light_gray_e</color>
+
     <color name="batteryBorderColor">@color/black</color>
     <color name="batteryCapColor">@color/black</color>
     <color name="batteryFillColor">@color/dark_gray</color>

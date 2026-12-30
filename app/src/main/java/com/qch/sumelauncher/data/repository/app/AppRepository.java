@@ -8,8 +8,8 @@ import android.util.Log;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.annotation.RequiresApi;
 
-import com.qch.sumelauncher.data.model.event.PackageEvent;
 import com.qch.sumelauncher.data.model.launcher.ActivityModel;
 import com.qch.sumelauncher.data.repository.locale.LocaleChangeDataSource;
 import com.qch.sumelauncher.utils.ListWrapper;
@@ -49,24 +49,27 @@ public class AppRepository {
     }
 
     private synchronized AppDataSource activeSource() {
-        if (!primaryInitialized) {
-            primaryInitialized = true;
-            try {
-                LauncherApps launcherApps = getLauncherAppsService(appContext);
-                if (launcherApps != null) {
-                    launcherApps.getActivityList(null, Process.myUserHandle());
-                    primarySource = new LauncherAppsDataSource(appContext, launcherApps);
-                } else {
-                    Log.w(TAG, "LauncherApps service is null. Falling back to PackageManager.");
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            if (!primaryInitialized) {
+                primaryInitialized = true;
+                try {
+                    LauncherApps launcherApps = getLauncherAppsService(appContext);
+                    if (launcherApps != null) {
+                        launcherApps.getActivityList(null, Process.myUserHandle());
+                        primarySource = new LauncherAppsDataSource(appContext, launcherApps);
+                    } else {
+                        Log.w(TAG, "LauncherApps service is null. Falling back to PackageManager.");
+                    }
+                } catch (Exception e) {
+                    Log.w(TAG, "LauncherApps is unavailable. Falling back to PackageManager.", e);
+                    primarySource = null;
                 }
-            } catch (Exception e) {
-                Log.w(TAG, "LauncherApps is unavailable. Falling back to PackageManager.", e);
-                primarySource = null;
             }
         }
         return primarySource != null ? primarySource : fallbackSource;
     }
 
+    @RequiresApi(Build.VERSION_CODES.LOLLIPOP)
     @SuppressWarnings("ObsoleteSdkInt")
     private static LauncherApps getLauncherAppsService(@NonNull Context context) {
         Context appContext = context.getApplicationContext();

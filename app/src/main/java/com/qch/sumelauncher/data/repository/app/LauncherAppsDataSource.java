@@ -12,8 +12,8 @@ import android.text.TextUtils;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.annotation.RequiresApi;
 
-import com.qch.sumelauncher.data.model.event.PackageEvent;
 import com.qch.sumelauncher.data.model.launcher.ActivityModel;
 import com.qch.sumelauncher.utils.ArrayUtils;
 import com.qch.sumelauncher.utils.ListWrapper;
@@ -24,6 +24,7 @@ import java.util.Objects;
 
 import io.reactivex.rxjava3.core.Observable;
 
+@RequiresApi(Build.VERSION_CODES.LOLLIPOP)
 public class LauncherAppsDataSource implements AppDataSource {
     private final Context appContext;
     private final LauncherApps launcherApps;

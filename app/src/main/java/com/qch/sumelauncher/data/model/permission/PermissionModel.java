@@ -21,7 +21,7 @@ public class PermissionModel {
     }
 
     public static PermissionModel fromPermissionInfo(@NonNull Context context,
-                                              PermissionInfo permissionInfo) {
+                                                     PermissionInfo permissionInfo) {
 
         String name = permissionInfo.name;
         String label = ApplicationUtils.getPermissionLabel(context, permissionInfo);

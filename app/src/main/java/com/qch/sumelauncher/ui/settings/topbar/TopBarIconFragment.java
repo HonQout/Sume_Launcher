@@ -30,20 +30,20 @@ public class TopBarIconFragment extends PreferenceFragmentCompat {
 
         Preference wifiPref = findPreference("wifi");
         if (wifiPref != null) {
-            boolean isWifiSupported = WifiUtils.isWifiSupported(requireContext());
+            boolean isWifiSupported = WifiUtils.isSupported(requireContext());
             if (!isWifiSupported) {
+                preferenceRepository.putBoolean("wifi", false);
                 wifiPref.setEnabled(false);
-                wifiPref.setDefaultValue(false);
                 wifiPref.setSummary(R.string.device_not_support_this_function);
             }
         }
 
         Preference btPref = findPreference("bluetooth");
         if (btPref != null) {
-            boolean isBtSupported = BluetoothUtils.isBluetoothSupported(requireContext());
+            boolean isBtSupported = BluetoothUtils.isSupported(requireContext());
             if (!isBtSupported) {
+                preferenceRepository.putBoolean("bluetooth", false);
                 btPref.setEnabled(false);
-                btPref.setDefaultValue(false);
                 btPref.setSummary(R.string.device_not_support_this_function);
             }
         }

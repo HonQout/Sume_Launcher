@@ -9,7 +9,7 @@ import android.os.Build;
 public class BluetoothUtils {
     private static final String TAG = "BluetoothUtils";
 
-    public static boolean isBluetoothSupported(Context context) {
+    public static boolean isSupported(Context context) {
         return context.getPackageManager().hasSystemFeature(PackageManager.FEATURE_BLUETOOTH);
     }
 

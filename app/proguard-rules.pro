@@ -22,3 +22,4 @@
 -keep class com.qch.sumelauncher.ui.** extends androidx.fragment.app.Fragment {
     public <init>();
 }
+-keep class androidx.startup.** { *; }

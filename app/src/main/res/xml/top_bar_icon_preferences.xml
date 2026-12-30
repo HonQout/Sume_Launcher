@@ -7,7 +7,7 @@
 
         <SwitchPreferenceCompat
             app:defaultValue="true"
-            app:icon="@drawable/baseline_calendar_month_day_night_24"
+            app:icon="@drawable/baseline_calendar_month_settings_24"
             app:iconSpaceReserved="true"
             app:key="date"
             app:title="@string/date" />
@@ -40,14 +40,14 @@
 
         <SwitchPreferenceCompat
             app:defaultValue="true"
-            app:icon="@drawable/baseline_wifi_day_night_24"
+            app:icon="@drawable/baseline_wifi_settings_24"
             app:iconSpaceReserved="true"
             app:key="wifi"
             app:title="@string/wifi" />
 
         <SwitchPreferenceCompat
             app:defaultValue="true"
-            app:icon="@drawable/baseline_bluetooth_day_night_24"
+            app:icon="@drawable/baseline_bluetooth_settings"
             app:iconSpaceReserved="true"
             app:key="bluetooth"
             app:title="@string/bluetooth" />
@@ -60,7 +60,7 @@
 
         <SwitchPreferenceCompat
             app:defaultValue="true"
-            app:icon="@drawable/baseline_percent_settings_24"
+            app:icon="@drawable/baseline_percent_24"
             app:iconSpaceReserved="true"
             app:key="battery_percentage"
             app:title="@string/battery_percentage" />

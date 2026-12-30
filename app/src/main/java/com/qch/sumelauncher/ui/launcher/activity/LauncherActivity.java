@@ -1,6 +1,5 @@
 package com.qch.sumelauncher.ui.launcher.activity;
 
-import android.Manifest;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ActivityInfo;
@@ -15,14 +14,11 @@ import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.activity.OnBackPressedCallback;
-import androidx.activity.result.ActivityResultLauncher;
-import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.PopupMenu;
 import androidx.appcompat.widget.SearchView;
-import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.GridLayoutManager;
@@ -45,7 +41,6 @@ import com.qch.sumelauncher.ui.topbar.TopBarView;
 import com.qch.sumelauncher.ui.topbar.RingerModeViewModel;
 import com.qch.sumelauncher.utils.ApplicationUtils;
 import com.qch.sumelauncher.utils.IntentUtils;
-import com.qch.sumelauncher.utils.PermissionUtils;
 import com.qch.sumelauncher.utils.UIUtils;
 import com.qch.sumelauncher.ui.topbar.AirplaneModeViewModel;
 import com.qch.sumelauncher.ui.topbar.BatteryViewModel;
@@ -71,7 +66,6 @@ public class LauncherActivity extends AppCompatActivity {
     private WifiViewModel wifiViewModel;
     private BluetoothViewModel bluetoothViewModel;
     private BatteryViewModel batteryViewModel;
-    private ActivityResultLauncher<String> requestPermissionLauncher;
     private Configuration oldConfig;
     private OnBackPressedCallback onBackPressedCallback;
 
@@ -115,15 +109,6 @@ public class LauncherActivity extends AppCompatActivity {
             } else {
                 airplaneModeViewModel.setIconVisible(false);
                 airplaneModeViewModel.setIconState(AirplaneModeViewModel.AirplaneModeIconState.HIDDEN);
-            }
-        });
-        settingsViewModel.getDisplayWifi().observe(this, shouldDisplay -> {
-            if (shouldDisplay) {
-                wifiViewModel.restoreIconState();
-                wifiViewModel.setIconVisible(true);
-            } else {
-                wifiViewModel.setIconVisible(false);
-                wifiViewModel.setWifiIconState(WifiViewModel.WifiIconState.HIDDEN);
             }
         });
         settingsViewModel.getDisplayBluetooth().observe(this, shouldDisplay -> {
@@ -411,13 +396,6 @@ public class LauncherActivity extends AppCompatActivity {
         binding.aLauncherRoot.launcherBtnPrevPage.setOnClickListener(v -> launcherPageUp());
         // Next page button
         binding.aLauncherRoot.launcherBtnNextPage.setOnClickListener(v -> launcherPageDown());
-        // Handle permission request
-        requestPermissionLauncher = registerForActivityResult(new ActivityResultContracts.RequestPermission(),
-                isGranted -> {
-                    if (isGranted) {
-                        wifiViewModel.update();
-                    }
-                });
 
         // Drawer
         int drawerColumnCount = getResources().getInteger(R.integer.drawer_column_count);
@@ -481,22 +459,6 @@ public class LauncherActivity extends AppCompatActivity {
     }
 
     @Override
-    protected void onResume() {
-        super.onResume();
-        // Check if permissions are granted
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R ||
-                PermissionUtils.isPermissionGranted(this, Manifest.permission.ACCESS_FINE_LOCATION)) {
-            Log.i(TAG, "No need to show the dialog to ask for permission.");
-        } else if (settingsViewModel.getAskForPermFineLocationValue()) {
-            if (ActivityCompat.shouldShowRequestPermissionRationale(this, Manifest.permission.ACCESS_FINE_LOCATION)) {
-                showPermFineLocationDialog();
-            } else {
-                requestPermissionLauncher.launch(Manifest.permission.ACCESS_FINE_LOCATION);
-            }
-        }
-    }
-
-    @Override
     public boolean onKeyDown(int keyCode, KeyEvent event) {
         switch (keyCode) {
             case KeyEvent.KEYCODE_VOLUME_UP: {
@@ -545,19 +507,6 @@ public class LauncherActivity extends AppCompatActivity {
             }
         }
         oldConfig = new Configuration(newConfig);
-    }
-
-    private void showPermFineLocationDialog() {
-        new InkDialog.Builder(this)
-                .setTitle(R.string.request_permission)
-                .setMessage(R.string.perm_fine_location_reason)
-                .setPositiveButton(R.string.app_info, (dialog, which) ->
-                        IntentUtils.openAppDetailsPage(this, this.getPackageName()))
-                .setNeutralButton(R.string.deny, (dialog, which) ->
-                        settingsViewModel.setAskForPermFinePermission(false))
-                .setNegativeButton(R.string.cancel, null)
-                .create()
-                .show();
     }
 
     private void launcherPageUp() {
@@ -768,31 +717,31 @@ public class LauncherActivity extends AppCompatActivity {
                 LauncherActivity.this,
                 packageName,
                 new IntentUtils.OnRequestUninstallApp() {
-            @Override
-            public void uninstallThisApp() {
-                showUninstallThisAppDialog();
-            }
+                    @Override
+                    public void uninstallThisApp() {
+                        showUninstallThisAppDialog();
+                    }
 
-            @Override
-            public void uninstallSystemApp(String packageName) {
-                showUninstallSystemAppDialog(packageName);
-            }
+                    @Override
+                    public void uninstallSystemApp(String packageName) {
+                        showUninstallSystemAppDialog(packageName);
+                    }
 
-            @Override
-            public void uninstallUpdatedSystemApp(String packageName) {
-                IntentUtils.uninstallApp(LauncherActivity.this, packageName);
-            }
+                    @Override
+                    public void uninstallUpdatedSystemApp(String packageName) {
+                        IntentUtils.uninstallApp(LauncherActivity.this, packageName);
+                    }
 
-            @Override
-            public void uninstallUserApp(String packageName) {
-                IntentUtils.uninstallApp(LauncherActivity.this, packageName);
-            }
+                    @Override
+                    public void uninstallUserApp(String packageName) {
+                        IntentUtils.uninstallApp(LauncherActivity.this, packageName);
+                    }
 
-            @Override
-            public void onError(String packageName) {
-                Toast.makeText(LauncherActivity.this, R.string.cannot_uninstall_app, Toast.LENGTH_SHORT).show();
-            }
-        });
+                    @Override
+                    public void onError(String packageName) {
+                        Toast.makeText(LauncherActivity.this, R.string.cannot_uninstall_app, Toast.LENGTH_SHORT).show();
+                    }
+                });
     }
 
     private void showUninstallSystemAppDialog(String packageName) {

@@ -10,7 +10,6 @@ import com.qch.sumelauncher.utils.ListWrapper;
 
 import java.text.Collator;
 import java.util.List;
-import java.util.concurrent.TimeUnit;
 
 import javax.inject.Inject;
 import javax.inject.Singleton;
@@ -58,7 +57,6 @@ public class PermissionRepository {
     public Observable<PermissionListSnapshot> observePermissionListSnapshot() {
         Observable<Object> localeFlow = localeChangeDataSource.observeLocaleChangedEvents();
         return Observable.merge(Single.just(Unit.INSTANCE).toObservable(), localeFlow)
-                .debounce(150, TimeUnit.MILLISECONDS)
                 .map(o ->
                         new PermissionListSnapshot(sortPermissionModelList(getPermissionModelList()))
                 )

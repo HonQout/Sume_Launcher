@@ -15,7 +15,16 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 
 public class UIUtils {
+    /**
+     * Set the view to fit system windows.
+     * <p>
+     * This method only takes effect on devices with API 21 or above.
+     */
+    @SuppressWarnings("obsoleteSdkInt")
     public static void setViewFitsSystemWindows(@NonNull View rootView) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP) {
+            return;
+        }
         ViewCompat.setOnApplyWindowInsetsListener(rootView, ((v, windowInsets) -> {
             Insets insets = windowInsets.getInsets(
                     WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout()
@@ -36,22 +45,39 @@ public class UIUtils {
         }
     }
 
+    @SuppressWarnings("deprecation,obsoleteSdkInt")
     public static void handleNavigationBarVisibility(@NonNull Window window, boolean visible) {
         WindowInsetsControllerCompat controller = WindowCompat.getInsetsController(window, window.getDecorView());
-        if (visible) {
-            controller.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_DEFAULT);
-            controller.show(WindowInsetsCompat.Type.navigationBars());
-        } else {
-            controller.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
-            controller.hide(WindowInsetsCompat.Type.navigationBars());
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            if (visible) {
+                controller.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_DEFAULT);
+                controller.show(WindowInsetsCompat.Type.navigationBars());
+            } else {
+                controller.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+                controller.hide(WindowInsetsCompat.Type.navigationBars());
+            }
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT) {
+            View decorView = window.getDecorView();
+            int visibility = decorView.getSystemUiVisibility();
+            int navigationMask = View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                    | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+                    | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY;
+            if (visible) {
+                visibility &= ~navigationMask;
+            } else {
+                visibility |= navigationMask;
+            }
+            decorView.setSystemUiVisibility(visibility);
         }
     }
 
     @SuppressWarnings("deprecation")
     public static void handleSystemBarVisibility(@NonNull Window window, boolean visible) {
         if (!visible) {
-            window.setFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN,
-                    WindowManager.LayoutParams.FLAG_FULLSCREEN);
+            window.setFlags(
+                    WindowManager.LayoutParams.FLAG_FULLSCREEN,
+                    WindowManager.LayoutParams.FLAG_FULLSCREEN
+            );
         } else {
             window.clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
         }

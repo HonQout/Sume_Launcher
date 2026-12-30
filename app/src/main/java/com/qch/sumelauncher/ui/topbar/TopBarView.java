@@ -78,7 +78,7 @@ public class TopBarView extends LinearLayoutCompat {
     }
 
     public TopBarView(@NonNull Context context) {
-        this(context, null, 0);
+        this(context, null);
     }
 
     public TopBarView(@NonNull Context context, @Nullable AttributeSet attrs) {
@@ -88,7 +88,6 @@ public class TopBarView extends LinearLayoutCompat {
     public TopBarView(@NonNull Context context, @Nullable AttributeSet attrs, int defStyleAttr) {
         super(context, attrs, defStyleAttr);
         binding = TopBarBinding.inflate(LayoutInflater.from(context), this, true);
-        addChildView(context, ViewTag.BATTERY_PCT, new BatteryPctExtra(100), ConflictStrategy.KEEP_EXISTING);
         addChildView(context, ViewTag.BATTERY, new BatteryExtra(100, false), ConflictStrategy.KEEP_EXISTING);
     }
 
@@ -203,6 +202,8 @@ public class TopBarView extends LinearLayoutCompat {
                 float textSizePx = getResources().getDimensionPixelSize(R.dimen.top_bar_text_size);
                 textView.setTextSize(TypedValue.COMPLEX_UNIT_PX, textSizePx);
                 // Set text style
+                int textColor = ContextCompat.getColor(getContext(), R.color.textColorPrimary);
+                textView.setTextColor(textColor);
                 textView.setTypeface(textView.getTypeface(), Typeface.BOLD);
                 // Set content
                 textView.setText(String.format(ContextCompat.getString(context, R.string.battery_percentage_format), level));

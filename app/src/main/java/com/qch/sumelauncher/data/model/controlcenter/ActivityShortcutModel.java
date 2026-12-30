@@ -1,11 +1,16 @@
 package com.qch.sumelauncher.data.model.controlcenter;
 
+import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
+import androidx.annotation.StringRes;
 
 public class ActivityShortcutModel extends ControlCenterItemModel {
     private Class<?> cls;
 
-    public ActivityShortcutModel(@NonNull String tag, int titleRes, int iconRes, Class<?> cls) {
+    public ActivityShortcutModel(@NonNull String tag,
+                                 @StringRes int titleRes,
+                                 @DrawableRes int iconRes,
+                                 Class<?> cls) {
         super(tag, titleRes, iconRes);
         this.cls = cls;
     }

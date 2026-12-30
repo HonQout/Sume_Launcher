@@ -2,7 +2,6 @@ package com.qch.sumelauncher.data.repository.app;
 
 import androidx.annotation.Nullable;
 
-import com.qch.sumelauncher.data.model.event.PackageEvent;
 import com.qch.sumelauncher.data.model.launcher.ActivityModel;
 
 import java.util.List;

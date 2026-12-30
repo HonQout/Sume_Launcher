@@ -72,20 +72,15 @@ public class LauncherLayout extends ViewGroup {
     private float touchedY;
 
     public LauncherLayout(Context context) {
-        this(context, null, 0, 0);
+        this(context, null);
     }
 
     public LauncherLayout(Context context, @Nullable AttributeSet attrs) {
-        this(context, attrs, 0, 0);
+        this(context, attrs, 0);
     }
 
     public LauncherLayout(Context context, @Nullable AttributeSet attrs, int defStyleAttr) {
-        this(context, attrs, defStyleAttr, 0);
-    }
-
-    public LauncherLayout(Context context, @Nullable AttributeSet attrs, int defStyleAttr,
-                          int defStyleRes) {
-        super(context, attrs, defStyleAttr, defStyleRes);
+        super(context, attrs, defStyleAttr);
         // Get sizes
         borderHorizontalPaddingPx = context.getResources().getDimensionPixelSize(R.dimen.launcher_layout_horizontal_padding);
         borderVerticalPaddingPx = context.getResources().getDimensionPixelSize(R.dimen.launcher_layout_vertical_padding);

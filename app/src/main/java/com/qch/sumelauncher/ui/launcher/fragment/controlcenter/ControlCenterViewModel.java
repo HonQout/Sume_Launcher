@@ -23,43 +23,43 @@ public class ControlCenterViewModel extends AndroidViewModel {
     public final SettingsShortcutModel WIFI = new SettingsShortcutModel(
             "WIFI",
             R.string.wifi,
-            R.drawable.baseline_wifi_day_night_24,
+            R.drawable.baseline_wifi_settings_24,
             Settings.ACTION_WIFI_SETTINGS
     );
     public final SettingsShortcutModel BLUETOOTH = new SettingsShortcutModel(
             "BLUETOOTH",
             R.string.bluetooth,
-            R.drawable.baseline_bluetooth_day_night_24,
+            R.drawable.baseline_bluetooth_settings,
             Settings.ACTION_BLUETOOTH_SETTINGS
     );
     public final SettingsShortcutModel SOUND = new SettingsShortcutModel(
             "SOUND",
             R.string.sound,
-            R.drawable.baseline_volume_high_day_night_24,
+            R.drawable.baseline_volume_high_24,
             Settings.ACTION_SOUND_SETTINGS
     );
     public final SettingsShortcutModel DISPLAY = new SettingsShortcutModel(
             "DISPLAY",
             R.string.display,
-            R.drawable.baseline_brightness_medium_day_night_24,
+            R.drawable.baseline_brightness_medium_settings_24,
             Settings.ACTION_DISPLAY_SETTINGS
     );
     public final SettingsShortcutModel SETTINGS = new SettingsShortcutModel(
             "SETTINGS",
             R.string.settings,
-            R.drawable.baseline_settings_day_night_24,
+            R.drawable.baseline_settings_24,
             Settings.ACTION_SETTINGS
     );
     public final ActivityShortcutModel LAUNCHER_SETTINGS = new ActivityShortcutModel(
             "LAUNCHER_SETTINGS",
             R.string.launcher_settings,
-            R.drawable.baseline_settings_day_night_24,
+            R.drawable.baseline_settings_24,
             SettingsActivity.class
     );
     public ControlCenterItemModel LOCK_SCREEN = new ControlCenterItemModel(
             "LOCK_SCREEN",
             R.string.lock_screen,
-            R.drawable.baseline_lock_day_night_24
+            R.drawable.baseline_lock_24
     );
 
     private MutableLiveData<List<ControlCenterItemModel>> mItemList = new MutableLiveData<>();
@@ -68,10 +68,10 @@ public class ControlCenterViewModel extends AndroidViewModel {
         super(application);
         // Init
         List<ControlCenterItemModel> list = new ArrayList<>();
-        if (WifiUtils.isWifiSupported(application)) {
+        if (WifiUtils.isSupported(application)) {
             list.add(WIFI);
         }
-        if (BluetoothUtils.isBluetoothSupported(application)) {
+        if (BluetoothUtils.isSupported(application)) {
             list.add(BLUETOOTH);
         }
         list.add(SOUND);

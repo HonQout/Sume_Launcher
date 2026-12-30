@@ -3,6 +3,7 @@ package com.qch.sumelauncher.utils;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.net.ConnectivityManager;
+import android.net.NetworkInfo;
 import android.os.Build;
 import android.provider.Settings;
 
@@ -10,9 +11,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 public class ConnectivityUtils {
-    private static final String TAG = "ConnectivityUtils";
-
-    @SuppressLint("ObsoleteSdkInt")
+    @SuppressWarnings("obsoleteSdkInt")
     @Nullable
     public static ConnectivityManager getConnectivityManager(@NonNull Context context) {
         Context appContext = context.getApplicationContext();
@@ -21,6 +20,16 @@ public class ConnectivityUtils {
         } else {
             return (ConnectivityManager) appContext.getSystemService(Context.CONNECTIVITY_SERVICE);
         }
+    }
+
+    @SuppressWarnings("deprecation, obsoleteSdkInt")
+    @Nullable
+    public static NetworkInfo getWifiNetworkInfo(@NonNull Context context) {
+        ConnectivityManager connectivityManager = getConnectivityManager(context);
+        if (connectivityManager == null) {
+            return null;
+        }
+        return connectivityManager.getNetworkInfo(ConnectivityManager.TYPE_WIFI);
     }
 
     public static boolean isAirplaneModeEnabled(@NonNull Context context) {

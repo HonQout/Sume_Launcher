@@ -4,22 +4,19 @@ import android.content.Context;
 import android.util.AttributeSet;
 import android.view.View;
 
+import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 public class FolderView extends View {
-    public FolderView(Context context) {
-        super(context);
+    public FolderView(@NonNull Context context) {
+        this(context, null);
     }
 
-    public FolderView(Context context, @Nullable AttributeSet attrs) {
-        super(context, attrs);
+    public FolderView(@NonNull Context context, @Nullable AttributeSet attrs) {
+        this(context, attrs, 0);
     }
 
-    public FolderView(Context context, @Nullable AttributeSet attrs, int defStyleAttr) {
+    public FolderView(@NonNull Context context, @Nullable AttributeSet attrs, int defStyleAttr) {
         super(context, attrs, defStyleAttr);
-    }
-
-    public FolderView(Context context, @Nullable AttributeSet attrs, int defStyleAttr, int defStyleRes) {
-        super(context, attrs, defStyleAttr, defStyleRes);
     }
 }

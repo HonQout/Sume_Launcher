@@ -5,10 +5,8 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
-import android.os.BatteryManager;
 
 import androidx.annotation.NonNull;
-import androidx.core.content.ContextCompat;
 import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
@@ -17,15 +15,16 @@ import com.qch.sumelauncher.utils.BatteryUtils;
 
 public class BatteryViewModel extends AndroidViewModel {
     // data
-    private final MutableLiveData<Integer> mLevel = new MutableLiveData<>();
+    private final MutableLiveData<Integer> mPercentage = new MutableLiveData<>();
     private final MutableLiveData<Boolean> mIsCharging = new MutableLiveData<>();
+    private final MutableLiveData<BatteryUtils.PluggedType> mPluggedType = new MutableLiveData<>();
     // broadcast receiver
     private BroadcastReceiver broadcastReceiver;
 
     public BatteryViewModel(@NonNull Application application) {
         super(application);
-        registerBroadcastReceiver();
         init();
+        registerBroadcastReceiver();
     }
 
     @Override
@@ -34,30 +33,35 @@ public class BatteryViewModel extends AndroidViewModel {
         unregisterBroadcastReceiver();
     }
 
+    private void init() {
+        Intent batteryStatus = BatteryUtils.getBatteryChangedIntent(getApplication());
+        if (batteryStatus == null) {
+            return;
+        }
+        BatteryUtils.PowerStatus powerStatus = new BatteryUtils.PowerStatus(batteryStatus);
+        mPercentage.postValue(powerStatus.percentage);
+        mIsCharging.postValue(powerStatus.isCharging);
+        mPluggedType.postValue(powerStatus.pluggedType);
+    }
+
     private void registerBroadcastReceiver() {
         if (broadcastReceiver != null) {
             return;
         }
-
-        IntentFilter intentFilter = new IntentFilter();
-        intentFilter.addAction(Intent.ACTION_BATTERY_CHANGED);
-
         broadcastReceiver = new BroadcastReceiver() {
             @Override
-            public void onReceive(Context context, Intent intent) {
-                int level = intent.getIntExtra(BatteryManager.EXTRA_LEVEL, -1);
-                int scale = intent.getIntExtra(BatteryManager.EXTRA_SCALE, -1);
-                float batteryPct = level * 100 / (float) scale;
-                int status = intent.getIntExtra(BatteryManager.EXTRA_STATUS, -1);
-                boolean isCharging = status == BatteryManager.BATTERY_STATUS_CHARGING ||
-                        status == BatteryManager.BATTERY_STATUS_FULL;
-                mLevel.postValue((int) batteryPct);
-                mIsCharging.postValue(isCharging);
+            public void onReceive(Context context, Intent batteryStatus) {
+                if (batteryStatus == null) {
+                    return;
+                }
+                BatteryUtils.PowerStatus powerStatus = new BatteryUtils.PowerStatus(batteryStatus);
+                mPercentage.postValue(powerStatus.percentage);
+                mIsCharging.postValue(powerStatus.isCharging);
+                mPluggedType.postValue(powerStatus.pluggedType);
             }
         };
-
-        ContextCompat.registerReceiver(getApplication(), broadcastReceiver, intentFilter,
-                ContextCompat.RECEIVER_NOT_EXPORTED);
+        IntentFilter intentFilter = new IntentFilter(Intent.ACTION_BATTERY_CHANGED);
+        getApplication().registerReceiver(broadcastReceiver, intentFilter);
     }
 
     private void unregisterBroadcastReceiver() {
@@ -67,22 +71,19 @@ public class BatteryViewModel extends AndroidViewModel {
         }
     }
 
-    private void init() {
-        int level = BatteryUtils.getBatteryLevel(getApplication());
-        boolean isCharging = BatteryUtils.isCharging(getApplication());
-        mLevel.postValue(level);
-        mIsCharging.postValue(isCharging);
-    }
-
     public LiveData<Integer> getLevel() {
-        return mLevel;
+        return mPercentage;
     }
 
     public int getLevelValue() {
-        return mLevel.getValue() == null ? 0 : mLevel.getValue();
+        return mPercentage.getValue() == null ? 0 : mPercentage.getValue();
     }
 
     public LiveData<Boolean> getIsCharging() {
         return mIsCharging;
+    }
+
+    public LiveData<BatteryUtils.PluggedType> getPluggedType() {
+        return mPluggedType;
     }
 }

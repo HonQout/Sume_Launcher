@@ -1,12 +1,12 @@
 package com.qch.sumelauncher.utils;
 
-import android.Manifest;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.pm.PackageManager;
 import android.net.ConnectivityManager;
 import android.net.Network;
 import android.net.NetworkCapabilities;
+import android.net.NetworkInfo;
 import android.net.TransportInfo;
 import android.net.wifi.WifiInfo;
 import android.net.wifi.WifiManager;
@@ -45,13 +45,13 @@ public class WifiUtils {
         }
     }
 
-    public static boolean isWifiSupported(@NonNull Context context) {
+    public static boolean isSupported(@NonNull Context context) {
         return context.getPackageManager().hasSystemFeature(PackageManager.FEATURE_WIFI);
     }
 
     @Nullable
     public static WifiManager getWifiManager(@NonNull Context context) {
-        if (!isWifiSupported(context)) {
+        if (!isSupported(context)) {
             Log.e(TAG, "Wifi is not supported.");
             return null;
         }
@@ -71,7 +71,7 @@ public class WifiUtils {
     @SuppressLint("ObsoleteSdkInt")
     @Nullable
     public static NetworkCapabilities getNetworkCapabilities(@NonNull Context context) {
-        if (!isWifiSupported(context)) {
+        if (!isSupported(context)) {
             Log.e(TAG, "Wifi is not supported.");
             return null;
         }
@@ -87,30 +87,44 @@ public class WifiUtils {
     }
 
     public static boolean isWifiConnected(@NonNull Context context) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            return isWifiConnectedApi21(context);
+        } else {
+            return isWifiConnectedBase(context);
+        }
+    }
+
+    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
+    public static boolean isWifiConnectedApi21(@NonNull Context context) {
         NetworkCapabilities networkCapabilities = getNetworkCapabilities(context);
         return networkCapabilities != null &&
                 networkCapabilities.hasTransport(NetworkCapabilities.TRANSPORT_WIFI);
+    }
+
+    @SuppressWarnings("deprecation")
+    public static boolean isWifiConnectedBase(@NonNull Context context) {
+        ConnectivityManager connectivityManager = ConnectivityUtils.getConnectivityManager(context);
+        if (connectivityManager == null) {
+            return false;
+        }
+        boolean isWifiConnected = false;
+        for (NetworkInfo networkInfo : connectivityManager.getAllNetworkInfo()) {
+            if (networkInfo.getType() == ConnectivityManager.TYPE_WIFI
+                    && networkInfo.getState() == NetworkInfo.State.CONNECTED) {
+                isWifiConnected = true;
+                break;
+            }
+        }
+        return isWifiConnected;
     }
 
     /**
      * Calculate the signal level of connected Wi-Fi. The max level is
      * {@link WifiUtils#MAX_SIGNAL_LEVEL}.
      *
-     * @return The signal level of connected Wi-Fi, or {@link SignalLevel#UNKNOWN} if
-     * Wi-Fi is unsupported or disabled.
+     * @return The signal level of connected Wi-Fi, or {@link SignalLevel#UNKNOWN} if Wi-Fi is
+     * unsupported or disabled.
      */
-    public static SignalLevel calcSignalLevel(@NonNull Context context, WifiInfo wifiInfo) {
-        if (!isWifiConnected(context)) {
-            Log.e(TAG, "Wifi is not connected.");
-            return SignalLevel.UNKNOWN;
-        }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            return calcSignalLevelApi30(context, wifiInfo);
-        } else {
-            return calcSignalLevelApi1(wifiInfo);
-        }
-    }
-
     @RequiresApi(Build.VERSION_CODES.R)
     private static SignalLevel calcSignalLevelApi30(@NonNull Context context, WifiInfo wifiInfo) {
         WifiManager wifiManager = getWifiManager(context);
@@ -146,17 +160,17 @@ public class WifiUtils {
         }
     }
 
-    private static SignalLevel calcSignalLevelApi1(WifiInfo wifiInfo) {
-        if (wifiInfo == null) {
+    private static SignalLevel calcSignalLevel(int rssi) {
+        if (rssi <= -127) {
             return SignalLevel.DEFAULT;
-        }
-        int rssi = wifiInfo.getRssi();
-        if (rssi <= -90) {
+        } else if (rssi <= -90) {
             return SignalLevel.LEVEL_0;
         } else if (rssi <= -73) {
             return SignalLevel.LEVEL_1;
-        } else {
+        } else if (rssi < 0) {
             return SignalLevel.LEVEL_2;
+        } else {
+            return SignalLevel.DEFAULT;
         }
     }
 
@@ -165,39 +179,22 @@ public class WifiUtils {
      *
      * @return The signal level of the network, or {@link SignalLevel#UNKNOWN} by default.
      */
-    @SuppressWarnings("deprecation")
-    public static SignalLevel getSignalLevel(@NonNull Context context,
-                                             @Nullable NetworkCapabilities networkCapabilities) {
-        if (!isWifiSupported(context)) {
+    @RequiresApi(Build.VERSION_CODES.R)
+    public static SignalLevel getSignalLevelApi30(@NonNull Context context,
+                                                  NetworkCapabilities networkCapabilities) {
+        if (!isSupported(context)) {
             Log.e(TAG, "Wifi is not supported.");
             return SignalLevel.UNKNOWN;
         }
-        // Try using modern way on Android 11+ first
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && networkCapabilities != null) {
-            TransportInfo transportInfo = networkCapabilities.getTransportInfo();
-            if (transportInfo instanceof WifiInfo) {
-                WifiInfo wifiInfo = (WifiInfo) transportInfo;
-                return calcSignalLevel(context, wifiInfo);
-            }
+        TransportInfo transportInfo = networkCapabilities.getTransportInfo();
+        if (transportInfo instanceof WifiInfo) {
+            WifiInfo wifiInfo = (WifiInfo) transportInfo;
+            return calcSignalLevelApi30(context, wifiInfo);
         }
-        // If requirements aren't met, try using traditional way then
-        if (PermissionUtils.isPermissionGranted(context, Manifest.permission.ACCESS_FINE_LOCATION)) {
-            WifiManager wifiManager = getWifiManager(context);
-            if (wifiManager == null) {
-                Log.e(TAG, "WifiManager is null.");
-                return SignalLevel.UNKNOWN;
-            }
-            if (wifiManager.isWifiEnabled()) {
-                WifiInfo wifiInfo = wifiManager.getConnectionInfo();
-                if (wifiInfo != null) {
-                    return calcSignalLevel(context, wifiInfo);
-                }
-            }
-        } else {
-            Log.e(TAG, "Failed to get signal level. Permission "
-                    + Manifest.permission.ACCESS_FINE_LOCATION + " is not granted.");
-        }
-        // There's no other way
         return SignalLevel.UNKNOWN;
+    }
+
+    public static SignalLevel getSignalLevelBase(int rssi) {
+        return calcSignalLevel(rssi);
     }
 }

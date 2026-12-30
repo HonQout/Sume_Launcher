@@ -13,6 +13,11 @@ import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
+import javax.inject.Inject;
+
+import dagger.hilt.android.lifecycle.HiltViewModel;
+
+@HiltViewModel
 public class TimeViewModel extends AndroidViewModel {
     // data
     private final MutableLiveData<Long> mCurrentTime = new MutableLiveData<>();
@@ -22,6 +27,7 @@ public class TimeViewModel extends AndroidViewModel {
     // broadcast receiver
     private BroadcastReceiver timeBroadcastReceiver;
 
+    @Inject
     public TimeViewModel(@NonNull Application application) {
         super(application);
         update(application);
@@ -71,8 +77,12 @@ public class TimeViewModel extends AndroidViewModel {
             }
         };
 
-        ContextCompat.registerReceiver(getApplication(), timeBroadcastReceiver, intentFilter,
-                ContextCompat.RECEIVER_NOT_EXPORTED);
+        ContextCompat.registerReceiver(
+                getApplication(),
+                timeBroadcastReceiver,
+                intentFilter,
+                ContextCompat.RECEIVER_NOT_EXPORTED
+        );
     }
 
     private void unregisterTimeBR() {

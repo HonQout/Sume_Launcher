@@ -1,4 +1,4 @@
-package com.qch.sumelauncher.data.model.event;
+package com.qch.sumelauncher.data.repository.app;
 
 import java.util.List;
 
@@ -7,6 +7,7 @@ public abstract class PackageEvent {
         public static final FullRefresh INSTANCE = new FullRefresh();
 
         private FullRefresh() {
+
         }
     }
 

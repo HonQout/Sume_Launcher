@@ -32,11 +32,13 @@ public abstract class FilterableClickableListAdapter<T, VH extends RecyclerView.
             return result;
         }
 
+        @SuppressWarnings("unchecked")
         @Override
         protected void publishResults(CharSequence constraint, FilterResults results) {
             List<?> resultList = (List<?>) results.values;
             List<T> newList = new ArrayList<>();
             for (Object item : resultList) {
+
                 newList.add((T) item);
             }
             submitList(newList);

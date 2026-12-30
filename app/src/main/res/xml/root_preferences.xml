@@ -75,13 +75,6 @@
             app:key="permission"
             app:title="@string/permission" />
 
-        <SwitchPreferenceCompat
-            app:defaultValue="true"
-            app:iconSpaceReserved="false"
-            app:key="ask_for_perm_fine_location"
-            app:summary="@string/ask_for_perm_fine_location_summary"
-            app:title="@string/ask_for_perm_fine_location" />
-
     </PreferenceCategory>
 
     <PreferenceCategory

@@ -1,6 +1,9 @@
 package com.qch.sumelauncher.application;
 
 import android.app.Application;
+import android.content.Context;
+
+import androidx.multidex.MultiDex;
 
 import com.qch.sumelauncher.multithread.AppExecutors;
 
@@ -13,5 +16,11 @@ public class MyApplication extends Application {
         super.onCreate();
         // Initialize AppExecutors
         AppExecutors.getInstance();
+    }
+
+    @Override
+    protected void attachBaseContext(Context base) {
+        super.attachBaseContext(base);
+        MultiDex.install(this);
     }
 }

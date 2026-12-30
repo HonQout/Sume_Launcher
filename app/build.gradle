@@ -5,15 +5,16 @@ plugins {
 }
 
 android {
-    namespace 'com.qch.sumelauncher'
+    namespace = 'com.qch.sumelauncher'
     compileSdk 37
 
     defaultConfig {
         applicationId "com.qch.sumelauncher"
-        minSdk 23
+        minSdk 19
         targetSdk 37
-        versionCode 12
-        versionName '1.4.0'
+        versionCode 14
+        versionName '1.4.4'
+        multiDexEnabled = true
 
         ndk {
             //noinspection ChromeOsAbiSupport
@@ -29,47 +30,116 @@ android {
         }
         release {
             minifyEnabled true
-            shrinkResources true
+            shrinkResources = true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
+
     compileOptions {
-        coreLibraryDesugaringEnabled true
+        coreLibraryDesugaringEnabled = true
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
     }
+
     buildFeatures {
-        buildConfig true
-        viewBinding true
+        buildConfig = true
+        viewBinding = true
     }
+
     buildToolsVersion '37.0.0'
+
     dependenciesInfo {
-        includeInApk false
-        includeInBundle false
+        includeInApk = false
+        includeInBundle = false
+    }
+
+    flavorDimensions "apiLevel"
+
+    productFlavors {
+        api19 {
+            dimension "apiLevel"
+            minSdk 19
+        }
+
+        api21 {
+            dimension "apiLevel"
+            minSdk 21
+        }
+
+        api23 {
+            dimension "apiLevel"
+            minSdk 23
+        }
+
+        api24 {
+            dimension "apiLevel"
+            minSdk 24
+        }
     }
 }
 
 dependencies {
-    implementation libs.activity
-    implementation libs.appcompat
-    implementation libs.constraintlayout
-    implementation libs.core.ktx
-    implementation libs.datastore.preferences
-    implementation libs.datastore.preferences.rxjava3
+    api24Implementation libs.activity
+    api23Implementation libs.activity
+    api21Implementation libs.activity.api21
+    api19Implementation libs.activity.api19
+    api24Implementation libs.appcompat
+    api23Implementation libs.appcompat
+    api21Implementation libs.appcompat
+    api19Implementation libs.appcompat.api19
+    api24Implementation libs.constraintlayout
+    api23Implementation libs.constraintlayout
+    api21Implementation libs.constraintlayout
+    api19Implementation libs.constraintlayout.api19
+    api24Implementation libs.core.ktx
+    api23Implementation libs.core.ktx.api23
+    api21Implementation libs.core.ktx.api21
+    api19Implementation libs.core.ktx.api19
+    api24Implementation libs.datastore.preferences
+    api23Implementation libs.datastore.preferences.api23
+    api21Implementation libs.datastore.preferences.api21
+    api19Implementation libs.datastore.preferences.api19
+    api24Implementation libs.datastore.preferences.rxjava3
+    api23Implementation libs.datastore.preferences.rxjava3.api23
+    api21Implementation libs.datastore.preferences.rxjava3.api21
+    api19Implementation libs.datastore.preferences.rxjava3.api19
     coreLibraryDesugaring libs.desugar
-    implementation libs.glide
-    annotationProcessor(libs.glide.compiler)
+    api24Implementation libs.glide
+    api23Implementation libs.glide
+    api21Implementation libs.glide.api21
+    api19Implementation libs.glide.api19
+    kspApi24 libs.glide.ksp
+    kspApi23 libs.glide.ksp
+    kspApi21 libs.glide.ksp.api21
+    kspApi19 libs.glide.ksp.api19
     implementation libs.gson
     implementation libs.hilt.android
-    ksp libs.hilt.android.compiler
-    implementation libs.material
+    ksp libs.hilt.compiler
+    api24Implementation libs.material
+    api23Implementation libs.material
+    api21Implementation libs.material.api21
+    api19Implementation libs.material.api19
+    implementation libs.multidex
     implementation libs.preference
-    implementation libs.recyclerview
-    ksp libs.room.compiler
-    implementation libs.room.runtime
-    implementation libs.room.rxjava3
+    api24Implementation libs.recyclerview
+    api23Implementation libs.recyclerview
+    api21Implementation libs.recyclerview
+    api19Implementation libs.recyclerview.api19
+    kspApi24 libs.room.compiler
+    kspApi23 libs.room.compiler
+    kspApi21 libs.room.compiler.api21
+    kspApi19 libs.room.compiler.api19
+    api24Implementation libs.room.runtime
+    api23Implementation libs.room.runtime
+    api21Implementation libs.room.runtime.api21
+    api19Implementation libs.room.runtime.api19
+    api24Implementation libs.room.rxjava3
+    api23Implementation libs.room.rxjava3
+    api21Implementation libs.room.rxjava3.api21
+    api19Implementation libs.room.rxjava3.api19
     implementation libs.rxandroid
     implementation libs.rxjava
+    implementation libs.startup
     testImplementation libs.junit
     androidTestImplementation libs.espresso.core
     androidTestImplementation libs.ext.junit

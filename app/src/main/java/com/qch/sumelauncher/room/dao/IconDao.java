@@ -6,6 +6,7 @@ import androidx.room.Delete;
 import androidx.room.Insert;
 import androidx.room.OnConflictStrategy;
 import androidx.room.Query;
+import androidx.room.Transaction;
 
 import com.qch.sumelauncher.room.entity.IconEntity;
 import com.qch.sumelauncher.room.relation.PageWithIconEntities;
@@ -32,12 +33,15 @@ public interface IconDao {
      * Get the list of PageWithIconEntities in the layout with the given {@code layoutName}. The
      * list can be used to generate layout view.
      */
+    @Transaction
     @Query("SELECT * FROM pages WHERE layout_name = :layoutName ORDER BY page_rank ASC")
     LiveData<List<PageWithIconEntities>> getPagedIconListInLayout(String layoutName);
 
+    @Transaction
     @Query("SELECT * FROM icons WHERE page_id = :pageId")
     LiveData<List<IconEntity>> getIconListOnPage(long pageId);
 
+    @Transaction
     @Query("SELECT icons.* FROM icons " +
             "INNER JOIN pages ON icons.page_id = pages.page_id " +
             "WHERE pages.layout_name = :layoutName AND pages.page_rank = :pageRank")
@@ -68,10 +72,10 @@ public interface IconDao {
     void insertIconSync(IconEntity iconEntity);
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    Completable insertIconArrayAsync(IconEntity... launcherIconEntities);
+    Completable insertIconArrayAsync(IconEntity[] launcherIconEntities);
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    void insertIconArraySync(IconEntity... launcherIconEntities);
+    void insertIconArraySync(IconEntity[] launcherIconEntities);
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     Completable insertIconListAsync(List<IconEntity> iconEntityList);
@@ -107,7 +111,7 @@ public interface IconDao {
      * This method is asynchronous.
      */
     @Delete
-    Completable deleteIconsAsync(IconEntity... iconEntities);
+    Completable deleteIconsAsync(IconEntity[] iconEntities);
 
     /**
      * Delete an array of icons from the database.
@@ -115,7 +119,7 @@ public interface IconDao {
      * This method is synchronous.
      */
     @Delete
-    void deleteIconsSync(IconEntity... iconEntities);
+    void deleteIconsSync(IconEntity[] iconEntities);
 
     /**
      * Delete a list of icons from the database.

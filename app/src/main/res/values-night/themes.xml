@@ -1,11 +1,11 @@
 <resources>
     <!-- Base application theme. -->
-    <style name="Base.Theme.SumeLauncher" parent="Theme.Material3.DayNight.NoActionBar">
-        <item name="preferenceTheme">@style/MyPreferenceTheme</item>
+    <style name="Base.Theme.SumeLauncher" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="preferenceTheme">@style/InkPreferenceTheme</item>
+        <item name="colorSecondary">@color/light_gray_e</item>
         <item name="colorSurface">@color/black</item>
-        <item name="colorSurfaceContainer">@color/dark_gray_1</item>
-        <item name="colorOnSurface">@color/light_gray_e</item>
-        <item name="colorOnSurfaceVariant">@color/white</item>
+        <item name="colorOnSurface">@color/white</item>
+        <item name="colorOnSurfaceVariant">@color/light_gray_d</item>
         <item name="android:windowBackground">@color/black</item>
     </style>
 

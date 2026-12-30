@@ -3,6 +3,7 @@ package com.qch.sumelauncher.utils;
 import android.app.admin.DevicePolicyManager;
 import android.content.ComponentName;
 import android.content.Context;
+import android.os.Build;
 import android.util.Log;
 
 import androidx.annotation.NonNull;
@@ -12,7 +13,11 @@ public class DeviceAdminUtils {
 
     public static DevicePolicyManager getDevicePolicyManager(@NonNull Context context) {
         Context appContext = context.getApplicationContext();
-        return appContext.getSystemService(DevicePolicyManager.class);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            return appContext.getSystemService(DevicePolicyManager.class);
+        } else {
+            return (DevicePolicyManager) appContext.getSystemService(Context.DEVICE_POLICY_SERVICE);
+        }
     }
 
     public static boolean isAdminActive(@NonNull Context context, ComponentName componentName) {

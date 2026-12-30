@@ -1,19 +1,24 @@
 package com.qch.sumelauncher.ui.launcher.fragment.controlcenter.view;
 
 import android.content.Context;
+import android.content.res.Configuration;
 import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
+import android.os.Build;
 import android.text.TextUtils;
 import android.util.AttributeSet;
+import android.util.Log;
 import android.util.TypedValue;
 import android.view.Gravity;
 
+import androidx.annotation.ColorInt;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.widget.AppCompatTextView;
 import androidx.core.content.ContextCompat;
+import androidx.core.graphics.drawable.DrawableCompat;
 
 import com.qch.sumelauncher.R;
 import com.qch.sumelauncher.data.model.controlcenter.ControlCenterItemModel;
@@ -120,6 +125,13 @@ public class ControlCenterShortcutView extends AppCompatTextView {
         isContentLoaded = false;
     }
 
+    @Override
+    protected void onConfigurationChanged(Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        isContentLoaded = false;
+        loadContent();
+    }
+
     public void setModel(@Nullable ControlCenterItemModel model) {
         if (this.model != model) {
             isContentLoaded = false;
@@ -134,10 +146,14 @@ public class ControlCenterShortcutView extends AppCompatTextView {
         }
         Drawable icon = ContextCompat.getDrawable(getContext(), model.getIconRes());
         if (icon != null) {
+            icon = icon.mutate();
+            @ColorInt int color = ContextCompat.getColor(getContext(), R.color.iconFillColor);
+            DrawableCompat.setTint(icon, color);
             icon.setBounds(0, 0, iconSizePx, iconSizePx);
             setCompoundDrawables(icon, null, null, null);
         }
         setText(model.getTitleRes());
+        isContentLoaded = true;
     }
 
     public void reloadContentIfNeeded() {

@@ -10,6 +10,7 @@ import android.view.Window;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.widget.SearchView;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.DialogFragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.GridLayoutManager;
@@ -134,8 +135,10 @@ public class ActivityPicker extends DialogFragment {
             }
             if (getDialog() != null && getDialog().getWindow() != null) {
                 binding.activityPickerRoot.setBackgroundColor(
-                        getResources()
-                                .getColor(aBoolean ? R.color.windowBackgroundColor : R.color.transparent, null)
+                        ContextCompat.getColor(
+                                requireActivity(),
+                                aBoolean ? R.color.windowBackgroundColor : R.color.transparent
+                        )
                 );
             }
         });
